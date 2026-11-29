@@ -1,6 +1,6 @@
 # Übergabe an einen neuen Chat
 
-Stand: **2026-11-08: v4.16.0 veröffentlicht** (siehe „Release 4.16.0“); davor 2026-11-04 (11:10): Übergabe für einen neuen Chat – letztes Release v4.15.0; Webseite, README, Handbuch und Screenshots auf Stand 4.15 im Beta-Test (#439–#441, #445); Bugfixes #442/#443 im Beta-Test, #444 offen (Meilenstein #33 „4.15.1 – Bugfixes“). Siehe „Start nächster Chat“.
+Stand: **2026-11-29: v5.0.0 „TagStudioSX“ veröffentlicht** (siehe „Release 5.0.0 TagStudioSX“); davor 2026-11-08: v4.16.0. 2026-11-04 (11:10): Übergabe für einen neuen Chat – letztes Release v4.15.0; Webseite, README, Handbuch und Screenshots auf Stand 4.15 im Beta-Test (#439–#441, #445); Bugfixes #442/#443 im Beta-Test, #444 offen (Meilenstein #33 „4.15.1 – Bugfixes“). Siehe „Start nächster Chat“.
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf bis 3.5.0, mit der
 ersten Übergabe vom 2026-10-10), Konzepte in `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen.
 
@@ -69,8 +69,10 @@ Schliessen erst nach „getestet ok“ bzw. abgehakter Testliste des Users.
   Fenster „TagStudioSX unterstützen“ einmal je Version (`web_ui.donate_seen` = Version, beim Anzeigen gesetzt; nicht
   beim Start mit Einrichtungsassistent). UI-Tests setzen `donate_seen` (ausser Test „donate“).
 - Rebrand-Issues #461–#469 vom User geprüft und geschlossen (29.11.2026).
-- markussx.ch: Branch `tagstudio/release-5.0.0` (Version 5.0.0, Unterstützen-Links, GitHub Sponsors auf Mitwirken) –
-  Pull Request nach dem Release.
+- markussx.ch: PR #41 (Version 5.0.0, Unterstützen-Links, GitHub Sponsors auf Mitwirken) – zusammenführen der User.
+- **Release `v5.0.0`** (29.11.2026, 27 Dateien, `TagStudioSX-5.0.0-Windows-Setup.exe`, `…-macOS-Apple-Chip.dmg`).
+  Offen: #472 Beta-Test; Repo-Beschreibung und Social-Preview-Bild setzt der User (Einstellungen über den Proxy
+  gesperrt); Meilenstein #35 schliessen, wenn #472 abgehakt ist. Meilenstein #29: #439–#441, #445, #457 im Beta-Test.
 
 ## Umbenennung TagStudioSX 5.0.0 (09.11.2026, 19:52–) – Meilenstein #35, Branch `rebrand/tagstudiosx`
 
