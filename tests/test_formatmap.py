@@ -66,6 +66,48 @@ class TestFormatMap(unittest.TestCase):
         finally:
             shutil.rmtree(d, ignore_errors=True)
 
+    def test_formatcheck_chunks(self):
+        """#446: WAV/AIFF-Details (Tag-Chunk, ID3-Version, INFO/Text, weitere Chunks) und Tabelle aus Berichten."""
+        import importlib.util
+        import json
+        import shutil
+        import tempfile
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location("fc", os.path.join(root, "tools", "formatcheck.py"))
+        fc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fc)
+        from test_chunktags import make_wav, make_aiff, info_list, riff_chunk
+        from id3tags import MP3File
+        d = tempfile.mkdtemp()
+        try:
+            w, a = os.path.join(d, "t.wav"), os.path.join(d, "t.aiff")
+            make_wav(w, chunks_after=info_list(INAM="Titel", IART="Künstler") + riff_chunk(b"bext", b"x" * 10))
+            f = MP3File(w)
+            f.set_text("TIT2", "Titel neu")
+            f.save()
+            make_aiff(a, extra=riff_chunk(b"NAME", b"Aiff-Titel", le=False))
+            cw, ca = fc.chunk_details(w), fc.chunk_details(a)
+            self.assertEqual(cw["container"], "wav")
+            self.assertEqual(cw["tag_chunk"].strip().lower(), "id3")
+            self.assertTrue(cw["id3_version"].startswith("2."))
+            self.assertIn(["INAM", "Titel"], cw["info"])          # INFO bleibt sichtbar, auch neben ID3
+            self.assertTrue(any(x.startswith("bext") for x in cw["other_chunks"]))
+            self.assertEqual(len(cw["audio_sha256"]), 64)
+            self.assertEqual(ca["text_chunks"], [["NAME", "Aiff-Titel"]])
+            self.assertEqual(ca["tag_chunk"], "")
+            js = os.path.join(d, "r.json")
+            self.assertEqual(fc.main([w, a, "--program", "Serato", "--roundtrip", "--json", js]), 0)
+            with open(js, encoding="utf-8") as fh:
+                reps = json.load(fh)
+            self.assertEqual(reps[0]["program"], "Serato")
+            tab = fc.table(reps)
+            self.assertIn("| Serato | t.wav | WAV |", tab)
+            self.assertIn("INAM, IART", tab)
+            self.assertIn("NAME", tab)
+            self.assertIsNone(fc.chunk_details(os.path.join(root, "README.md")))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
     def test_doc_up_to_date(self):
         import subprocess
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

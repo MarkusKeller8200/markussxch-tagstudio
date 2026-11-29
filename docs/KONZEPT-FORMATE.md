@@ -32,6 +32,34 @@ Was die DJ-Programme je Format tatsächlich lesen/schreiben, wird wie bei WAV **
 Testdateien aus Rekordbox, Serato, Engine DJ, VirtualDJ, Lexicon und Mp3tag mit einem Prüfwerkzeug (Vorbild
 `tools/wavcheck.py`) auswerten und die Tabelle hier nachtragen.
 
+### 2.1 Messreihe WAV/AIFF (#446, 5.1.0)
+
+**Ziel:** festlegen, wie TagStudioSX WAV/AIFF schreibt – ID3-Version im Chunk, Chunk-Name (`id3 ` / `ID3 `), ob
+RIFF-INFO bzw. AIFF `NAME`/`AUTH`/`ANNO` mitgepflegt werden – und wo Bewertung (POPM) und Serato-Daten stehen.
+
+**Ablauf beim User** (je Programm eine WAV- und eine AIFF-Datei, möglichst derselbe Titel):
+1. Kopie einer ungetaggten WAV/AIFF in **Engine DJ, Serato, Rekordbox, VirtualDJ** (dazu Lexicon, Mp3tag) laden,
+   Titel/Künstler/Genre ändern, Bewertung setzen, analysieren (BPM, Tonart, Beatgrid, Cues), Tags schreiben lassen.
+2. Bericht erzeugen: `python tools/formatcheck.py DATEI --program "Serato" --roundtrip --json serato-wav.json`
+   (Roundtrip nur an einer Kopie; das Original bleibt unverändert).
+3. Nach dem Schreibtest die Kopie aus dem Roundtrip in den anderen Programmen öffnen (liest jedes Programm die von
+   TagStudioSX geschriebenen Felder?) – Ergebnis im Issue abhaken.
+4. Nur die **JSON-Berichte** kommen ins Repo (`docs/messreihe/`), **keine Audiodateien**.
+5. Tabelle: `python tools/formatcheck.py --table docs/messreihe/*.json` → hier einfügen.
+
+Der Bericht enthält je WAV/AIFF zusätzlich den Abschnitt `chunk`: Container (RIFF/RF64/AIFF/AIFC), Tag-Chunk und
+ID3-Version, **alle** INFO-Einträge bzw. AIFF-Textchunks (auch neben einem ID3-Chunk), weitere Chunks (z. B. `bext`,
+`cue `, `iXML`, `LIST/adtl`) und den SHA-256 der Audiodaten.
+
+**Ergebnis:** _(wird nach den Testdateien des Users nachgetragen)_
+
+| Programm | Datei | Format | Tag-Chunk | ID3 | INFO / Text | Serato-Felder | weitere Chunks | Schreibtest |
+|---|---|---|---|---|---|---|---|---|
+| – | – | – | – | – | – | – | – | – |
+
+**Folgerungen** (offen bis zum Ergebnis): ID3-Version beim Schreiben, Chunk-Name, INFO mitpflegen ja/nein,
+Bewertung (POPM) und Serato-Anzeige in FLAC/M4A (eigenes Issue in 5.1.0).
+
 ## 3. Grundlage: Zwischenschicht (#262)
 
 1. **Eine Schnittstelle für alle Dateien:** lesen, Felder (`items`), Text lesen/setzen, Cover, Bewertung, Audio-Länge,

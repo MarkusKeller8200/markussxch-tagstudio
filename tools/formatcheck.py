@@ -4,6 +4,8 @@ Tag-Felder darin stehen – unter welchem Namen das DJ-Programm sie geschrieben 
     python tools/formatcheck.py DATEI [...]               # nur lesen, Bericht als Text
     python tools/formatcheck.py DATEI --json bericht.json  # Bericht zusätzlich als JSON (für das Issue)
     python tools/formatcheck.py DATEI --roundtrip          # zusätzlich Schreibtest an einer KOPIE
+    python tools/formatcheck.py DATEI --program "Serato"   # Programm, das die Datei getaggt hat (für die Tabelle)
+    python tools/formatcheck.py --table b1.json b2.json …   # Prüfberichte als Markdown-Tabelle (Konzept, #446)
 
 Der Schreibtest kopiert die Datei in einen temporären Ordner, schreibt `TXXX:TAGSTUDIO_FORMATCHECK=ok`, liest neu und
 prüft, dass das Feld da ist und die Audiodaten byte-gleich sind. Das Original wird nie verändert. Im Bericht stehen
@@ -57,6 +59,44 @@ def layout(path: str) -> list:
     return [["MP3", os.path.getsize(path)]]
 
 
+def chunk_details(path: str) -> dict | None:
+    """WAV/AIFF im Detail (#446): Tag-Chunk (Name, ID3-Version), RIFF-INFO bzw. AIFF-Textchunks (alle Einträge, auch
+    wenn ein ID3-Chunk da ist), weitere Chunks, RF64, SHA-256 der Audiodaten. None für andere Formate."""
+    if audioformats.kind_of(path) not in ("wav", "aiff"):
+        return None
+    import struct
+    import chunktags
+    lay = chunktags.read_layout(path)
+    out = {"container": lay["kind"], "form": lay["form"].decode("latin-1"), "rf64": lay["rf64"],
+           "tag_chunk": "", "id3_version": "", "info": [], "text_chunks": [], "other_chunks": [],
+           "audio_sha256": chunktags.audio_hash(path, lay)}
+    audio = {b"data", b"SSND"}
+    base = {b"fmt ", b"COMM", b"ds64", b"FVER"}
+    for c in lay["chunks"]:
+        cid = c["id"]
+        if cid in chunktags.TAG_IDS:
+            out["tag_chunk"] = cid.decode("latin-1")
+            d = chunktags._read(path, c)
+            out["id3_version"] = f"2.{d[3]}" if len(d) >= 4 and d[:3] == b"ID3" else "beschädigt"
+        elif cid == b"LIST":
+            d = chunktags._read(path, c)
+            if d[:4] != b"INFO":
+                out["other_chunks"].append(f"LIST/{d[:4].decode('latin-1')}")
+                continue
+            p = 4
+            while p + 8 <= len(d):
+                sid, n = d[p:p + 4], struct.unpack("<I", d[p + 4:p + 8])[0]
+                v = d[p + 8:p + 8 + n].split(b"\x00")[0]
+                out["info"].append([sid.decode("latin-1"), _short(chunktags._text(v))])
+                p += 8 + n + (n & 1)
+        elif cid in chunktags.AIFF_TEXT:
+            v = chunktags._read(path, c).split(b"\x00")[0]
+            out["text_chunks"].append([cid.decode("latin-1"), _short(chunktags._text(v))])
+        elif cid not in audio and cid not in base:
+            out["other_chunks"].append(f"{cid.decode('latin-1').strip()} ({c['size']})")
+    return out
+
+
 def native_fields(f) -> list:
     """Felder so, wie sie im Format stehen (Name, Wert)."""
     nat = getattr(f, "_native", None)
@@ -75,7 +115,7 @@ def native_fields(f) -> list:
     return out
 
 
-def report(path: str) -> dict:
+def report(path: str, program: str = "") -> dict:
     f = MP3File(path)
     shown = {k: _short(it.display()) for k, it in f.items.items()}
     nat = native_fields(f)
@@ -87,7 +127,24 @@ def report(path: str) -> dict:
             "damaged": bool(f.tag_damaged), "read_only": bool(getattr(f, "read_only", False)),
             "codec": getattr(f, "codec", ""), "samplerate": f.samplerate, "bits": getattr(f, "bits", 0),
             "duration": round(float(f.duration or 0), 3), "layout": layout(path), "native": nat,
-            "tagstudio": shown, "serato_fields": serato}
+            "tagstudio": shown, "serato_fields": serato, "program": program, "chunk": chunk_details(path)}
+
+
+def table(reports: list) -> str:
+    """Prüfberichte (aus --json) als Markdown-Tabelle für KONZEPT-FORMATE §2 / KONZEPT-WAV (#446)."""
+    rows = ["| Programm | Datei | Format | Tag-Chunk | ID3 | INFO / Text | Serato-Felder | weitere Chunks | Schreibtest |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for r in reports:
+        c = r.get("chunk") or {}
+        info = ", ".join(n for n, _v in (c.get("info") or []) + (c.get("text_chunks") or [])) or "–"
+        rt = r.get("roundtrip")
+        rt = "–" if rt is None else ("ok" if rt.get("ok") else ("nur lesen" if rt.get("ok") is None else "FEHLER"))
+        cells = [r.get("program") or "?", r.get("file", ""), r.get("format", ""),
+                 (c.get("tag_chunk") or "–").strip() + (" (RF64)" if c.get("rf64") else ""),
+                 c.get("id3_version") or "–", info, ", ".join(r.get("serato_fields") or []) or "–",
+                 ", ".join(c.get("other_chunks") or []) or "–", rt]
+        rows.append("| " + " | ".join(str(x).replace("|", "/") for x in cells) + " |")
+    return "\n".join(rows) + "\n"
 
 
 def roundtrip(path: str) -> dict:
@@ -130,6 +187,19 @@ def audio_digest(path: str) -> str:
 
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if "--table" in argv:
+        reps = []
+        for p in [a for a in argv if not a.startswith("--")]:
+            with open(p, encoding="utf-8") as fh:
+                d = json.load(fh)
+            reps += d if isinstance(d, list) else [d]
+        print(table(reps), end="")
+        return 0
+    program = ""
+    if "--program" in argv:
+        i = argv.index("--program")
+        program = argv[i + 1] if i + 1 < len(argv) else ""
+        del argv[i:i + 2]
     rt = "--roundtrip" in argv
     js = None
     if "--json" in argv:
@@ -142,7 +212,7 @@ def main(argv=None) -> int:
         return 2
     out, bad = [], 0
     for p in files:
-        r = report(p)
+        r = report(p, program)
         if rt:
             r["roundtrip"] = roundtrip(p)
             bad += r["roundtrip"].get("ok") is False
@@ -155,6 +225,14 @@ def main(argv=None) -> int:
         print("   So liest TagStudioSX:")
         for k, v in r["tagstudio"].items():
             print(f"     {k} = {v}")
+        c = r["chunk"]
+        if c:
+            print(f"   Container: {c['form']}{' (RF64)' if c['rf64'] else ''} · Tag-Chunk "
+                  f"{(c['tag_chunk'] or '–').strip()} · ID3 {c['id3_version'] or '–'}")
+            for n, v in c["info"] + c["text_chunks"]:
+                print(f"     {n} = {v}")
+            if c["other_chunks"]:
+                print("   Weitere Chunks: " + ", ".join(c["other_chunks"]))
         if r["serato_fields"]:
             print("   Serato: " + ", ".join(r["serato_fields"]))
         if rt:

@@ -6,6 +6,12 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- **Messreihe WAV/AIFF (#446):** `tools/formatcheck.py` zeigt bei WAV/AIFF Tag-Chunk und ID3-Version, alle
+  RIFF-INFO-Einträge bzw. AIFF-Textchunks, weitere Chunks und den SHA-256 der Audiodaten; `--program` vermerkt das
+  DJ-Programm, `--table` fasst mehrere Prüfberichte als Tabelle zusammen (Ablauf in KONZEPT-FORMATE §2.1).
+
 ## [5.0.0] – 2026-11-29
 
 ### Neu
