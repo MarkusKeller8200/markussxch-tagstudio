@@ -6,6 +6,11 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- **Webseite und README (#474):** „Neu in den letzten Versionen“ zeigt 5.0 (TagStudioSX), 4.16 (weitere Formate) und
+  4.15 (Warenkorb).
+
 ### Neu
 
 - **Messreihe WAV/AIFF (#446):** `tools/formatcheck.py` zeigt bei WAV/AIFF Tag-Chunk und ID3-Version, alle
