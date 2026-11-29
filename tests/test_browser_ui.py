@@ -2112,6 +2112,33 @@ class UiTest(unittest.TestCase):
         pg.wait_for_function("PREP.d.rows.length === 4")
         self.assertIn("Bandcamp", pg.inner_text('#prepTable tr[data-name="Neu gekauft.mp3"] .nm'))
 
+    def test_prepare_wav_aiff(self):
+        """#447: Mit „Weitere Formate“ WAV/AIFF nimmt Vorbereiten WAV/AIFF auf (Liste, Übernahme in die Bibliothek)."""
+        from test_chunktags import make_aiff, make_wav
+        pg = self.pg
+        inbox = os.path.join(self.dir, "Neu", "_01_Original")
+        lib = os.path.join(self.dir, "Bib")
+        os.makedirs(inbox)
+        os.makedirs(lib)
+        shutil.copy(os.path.join(self.lib, "01 Ton 220.mp3"), inbox)
+        make_wav(os.path.join(inbox, "Wellen.wav"))
+        make_aiff(os.path.join(inbox, "Ebbe.aiff"))
+        pg.click('.nav[data-module="prep"]')
+        pg.wait_for_function("PREP.d && PREP.d.workflow")
+        w = pg.evaluate("PREP.d.workflow")
+        w.update(inbox=inbox, library=lib)
+        w["steps"] = [s for s in w["steps"] if s["type"] == "import"]
+        pg.evaluate(f"call('prep_workflow_save', {json.dumps(w)}).then(prepApply)")
+        pg.wait_for_function("PREP.d.rows.length === 1")                       # ohne Einstellung nur MP3
+        pg.evaluate("call('set_tag_formats', ['wav', 'aiff']).then(() => call('prep_overview')).then(prepApply)")
+        pg.wait_for_function("PREP.d.rows.length === 3")
+        self.assertEqual(pg.locator('#prepTable tr[data-name="Wellen.wav"]').count(), 1)
+        sid = pg.evaluate("PREP.d.workflow.steps[0].id")
+        pg.click(f'#prepSteps [data-run="{sid}"]')
+        pg.wait_for_function(f"PREP.d.counts['{sid}'].done === 3")
+        self.assertTrue(os.path.isfile(os.path.join(lib, "Wellen.wav")))
+        self.assertTrue(os.path.isfile(os.path.join(lib, "Ebbe.aiff")))
+
     def test_discover_tab(self):
         """#120: Entdecken – Liste, Merken, Filter, Folgen-Dialog."""
         pg = self.pg

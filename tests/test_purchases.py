@@ -151,6 +151,31 @@ class TestCorrectSession(unittest.TestCase):
         self.assertEqual((it["status"], it["file"], it.get("linked")), ("library", r["path"], True))
 
 
+class TestLibIndexFormats(TestCorrectSession):
+    def test_wav_aiff_in_library_index(self):
+        """#447: Einkäufe/Warenkorb finden WAV/AIFF in der Bibliothek, wenn „Weitere Formate“ sie enthält."""
+        import threading
+        import playlists
+        from id3tags import MP3File
+        from session import Session
+        from test_chunktags import make_wav
+        lib = os.path.join(self.home, "Library")
+        os.makedirs(lib)
+        p = os.path.join(lib, "Lia Sand - Wellen.wav")
+        make_wav(p)
+        f = MP3File(p)
+        f.set_text("TIT2", "Wellen (Extended Mix)")
+        f.set_text("TPE1", "Lia Sand")
+        f.save()
+        s = Session()
+        ev = threading.Event()
+        self.assertEqual(s._pl_lib_index(ev, lambda *_a: None, [lib]), [])     # nur MP3 wie bisher
+        s.cfg["tag_formats"] = ["wav"]
+        idx = playlists.LibIndex(s._pl_lib_index(ev, lambda *_a: None, [lib]))
+        self.assertEqual([e["path"] for e in idx.entries], [p])
+        self.assertEqual(idx.entries[0]["artist"], "Lia Sand")
+
+
 class TestBeatportPlaylistPlan(TestCorrectSession):
     """#334/#335: Aufteilung in Playlists (je 100, je Kaufdatum) – ohne Beatport (Plugin nur nachgebildet)."""
 

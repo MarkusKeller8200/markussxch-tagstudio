@@ -128,8 +128,9 @@ class PurchasesMixin:
         new = path
         filename = os.path.basename(str(filename or "").strip())
         if filename and filename != os.path.basename(path):
-            if not filename.lower().endswith(".mp3"):
-                filename += ".mp3"
+            ext = os.path.splitext(path)[1]                                # #447: Endung der Datei behalten
+            if os.path.splitext(filename)[1].lower() != ext.lower():
+                filename += ext
             new = os.path.join(os.path.dirname(path), filename)
             if os.path.exists(new):
                 return {"ok": False, "error": f"„{filename}“ gibt es schon – nicht umbenannt.", "path": path}
@@ -245,7 +246,8 @@ class PurchasesMixin:
             return {"found": [], "waiting": len(wait), "unzipped": uz.get("files", 0)}
         cancel, entries = threading.Event(), []
         for r in folders:
-            files, _err = core.load_files(r, True, cancel, lambda *_a: None, registry=None, use_cache=self._list_cache_on())
+            files, _err = core.load_files(r, True, cancel, lambda *_a: None, registry=None, use_cache=self._list_cache_on(),
+                                          exts=self._tag_exts())              # #447
             entries += self._pl_index(files)
         index = playlists.LibIndex(entries)
         dest, _why = self._purch_dest()

@@ -647,7 +647,8 @@ class PlaylistMixin:
             index += self._pl_index([f])
         for r in roots if roots is not None else self._pl_lib_roots():
             progress(("text", f"Bibliothek lesen: {r}"))
-            files, _err = core.load_files(r, True, cancel, progress, registry=None, use_cache=self._list_cache_on())
+            files, _err = core.load_files(r, True, cancel, progress, registry=None, use_cache=self._list_cache_on(),
+                                          exts=self._tag_exts())              # #447: WAV/AIFF … wenn gewählt
             index += self._pl_index([f for f in files if playlists.nk(f.path) not in seen])
             seen |= {playlists.nk(f.path) for f in files}
         return index

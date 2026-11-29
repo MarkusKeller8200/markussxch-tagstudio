@@ -11,6 +11,11 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
 - **Messreihe WAV/AIFF (#446):** `tools/formatcheck.py` zeigt bei WAV/AIFF Tag-Chunk und ID3-Version, alle
   RIFF-INFO-Einträge bzw. AIFF-Textchunks, weitere Chunks und den SHA-256 der Audiodaten; `--program` vermerkt das
   DJ-Programm, `--table` fasst mehrere Prüfberichte als Tabelle zusammen (Ablauf in KONZEPT-FORMATE §2.1).
+- **Vorbereiten, Einkäufe & Warenkorb mit WAV/AIFF (#447):** Die unter „Weitere Formate“ gewählten Formate nimmt
+  „Vorbereiten“ jetzt aus Eingang, Quellen und Beatport-ZIPs auf und übernimmt sie in die Bibliothek (Duplikatprüfung,
+  „In Bibliothek aufgenommen“); Plugin-Schritte für Formate, die das Plugin nicht kann, werden übersprungen. Einkäufe,
+  Warenkorb und Playlists finden WAV/AIFF/FLAC/M4A in der Bibliothek. Beim Umbenennen im Korrekturfenster bleibt die
+  Endung erhalten (bisher immer `.mp3`).
 
 ## [5.0.0] – 2026-11-29
 

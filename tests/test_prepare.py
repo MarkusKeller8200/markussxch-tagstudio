@@ -9,7 +9,7 @@ import prepare
 from id3tags import MP3File
 
 
-class TestPrepare(Base):
+class PrepBase(Base):
     def setUp(self):
         super().setUp()
         self.inbox = os.path.join(self.dir, "Neu", "_01_Original")
@@ -38,6 +38,8 @@ class TestPrepare(Base):
     def cells(self, ov, name):
         return {s["id"]: c for s, c in zip(ov["workflow"]["steps"], next(r for r in ov["rows"] if r["name"] == name)["cells"])}
 
+
+class TestPrepare(PrepBase):
     def test_flow(self):
         ov = self.s.prep_overview(self.wid)
         self.assertEqual([r["name"] for r in ov["rows"]], ["a.mp3", "b.mp3"])
@@ -294,3 +296,73 @@ class TestPrepare(Base):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class TestPrepareFormats(PrepBase):
+    """#447: WAV/AIFF (Beatport-Downloads) durch Vorbereiten, gesteuert über „Weitere Formate“ (tag_formats)."""
+
+    def setUp(self):
+        super().setUp()
+        from test_chunktags import make_wav, make_aiff
+        make_wav(os.path.join(self.inbox, "c.wav"))
+        make_aiff(os.path.join(self.inbox, "d.aiff"))
+        for n, t in (("c.wav", "Wellen"), ("d.aiff", "Ebbe")):
+            f = MP3File(os.path.join(self.inbox, n))
+            f.set_text("TIT2", t)
+            f.set_text("TPE1", "Lia Sand")
+            f.save()
+
+    def test_mp3_only_by_default(self):
+        names = [r["name"] for r in self.s.prep_overview(self.wid)["rows"]]
+        self.assertEqual(names, ["a.mp3", "b.mp3"])                 # ohne Einstellung wie bisher
+
+    def test_wav_aiff_through_workflow(self):
+        import plugins
+        import tsmeta
+        import zipfile
+        from test_plugins import make_plugin
+        self.s.cfg["tag_formats"] = ["wav", "aiff", "ogg"]          # OGG nur lesen → nie aufgenommen
+        make_plugin(plugins.user_dir(), "fake", code=(
+            "ACTIONS = [{'id': 'go', 'label': 'Go', 'where': 'tagger', 'options': []}]\n"
+            "def run(action, ctx, files, opts):\n"
+            "    for f in files:\n"
+            "        ctx.propose(f, 'TXXX:LUFS_I', '-9.1')\n"
+            "    return {'message': 'ok'}\n"))
+        self.s.plugins.scan()
+        w = dict(self.w)
+        w["steps"] = [{"id": "p1", "type": "plugin", "label": "01 Messen", "plugin": "fake", "action": "go"},
+                      {"id": "i1", "type": "import", "label": "02 Übernehmen"}]
+        self.s.prep_workflow_save(w)
+        self.assertEqual(self.s._prep_exts(), (".mp3", ".wav", ".aif", ".aiff", ".aifc"))
+        ov = self.s.prep_overview(self.wid)
+        self.assertEqual([r["name"] for r in ov["rows"]], ["a.mp3", "b.mp3", "c.wav", "d.aiff"])
+        self.s.start_prep_run(self.wid, "p1")
+        r = self.wait()
+        self.assertEqual(r["done"], 4, r)
+        c = self.cells(self.s.prep_overview(self.wid), "c.wav")["p1"]
+        self.assertEqual(c["state"], "done")
+        self.assertIn("übersprungen", c["note"])                    # Plugin kann nur MP3
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "Neu", "_p1", "c.wav")))
+        self.s.start_prep_run(self.wid, "i1", ["c.wav", "d.aiff"])
+        r = self.wait()
+        self.assertEqual(r["done"], 2, r)
+        for n in ("c.wav", "d.aiff"):
+            g = MP3File(os.path.join(self.lib, n))                    # aus dem Eingang, nicht aus dem Stufen-Ordner
+            self.assertTrue(tsmeta.parse(g.text(tsmeta.ADDED)), n)    # #184 auch in WAV/AIFF
+            self.assertEqual(g.text("TPE1"), "Lia Sand")
+        # Doppelprüfung mit WAV in der Bibliothek: gleicher Künstler + Titel, gleiches Audio
+        dup = prepare.duplicates(os.path.join(self.inbox, "c.wav"), [MP3File(os.path.join(self.lib, "c.wav"))],
+                                 os.path.join(self.lib, "c2.wav"))
+        self.assertTrue(any("gleiches Audio" in x for x in dup), dup)
+        # Quelle mit Beatport-ZIP: WAV/AIFF werden mit abgeholt
+        src = os.path.join(self.dir, "Downloads")
+        os.makedirs(src)
+        with zipfile.ZipFile(os.path.join(src, "bp.zip"), "w") as z:
+            z.write(os.path.join(self.inbox, "c.wav"), "Beatport/e.wav")
+            z.write(os.path.join(self.inbox, "a.mp3"), "Beatport/e.mp3")
+            z.writestr("Beatport/info.txt", "x")
+        q = {"id": "q1", "name": "Beatport", "folder": src, "zip": True}
+        got = sorted(c["name"] for c in prepare.source_candidates(q, {}, self.s._prep_exts()))
+        self.assertEqual(got, ["e.mp3", "e.wav"])
+        self.assertEqual([c["name"] for c in prepare.source_candidates(q, {})], ["e.mp3"])   # Standard nur MP3
+        self.assertNotIn("_exts", self.s.prep_export(self.wid))

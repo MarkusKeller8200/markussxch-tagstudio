@@ -100,6 +100,17 @@ In der Meldung zusätzlich „Feld künftig erlauben“ (übernimmt das Feld in 
 `playlist`, z. B. `Neu/{Jahr}-{Monat}`; Platzhalter `{Jahr}`, `{Monat}`, `{Tag}`, `{Workflow}`). Danach werden
 Einträge ohne Datei in allen Playlists mit den neuen Titeln verknüpft, wenn sie sicher passen (#271).
 
+### 6a. Weitere Formate (#447, 5.1.0)
+
+- Welche Formate ein Workflow aufnimmt, folgt der Einstellung „Weitere Formate“ (`tag_formats`): MP3 plus die
+  **schreibbaren** gewählten Formate (WAV, AIFF, FLAC, M4A; OGG/AAC nur lesen → nie). Laufzeitwert `w["_exts"]`
+  (`Session._prep_exts`, `prepare.exts_of`), wird nicht gespeichert und nicht exportiert.
+- Eingang (`list_inbox`), Quellen und ZIPs (`source_candidates`), Duplikatprüfung (`prepare.audio_sig`: MP3 über
+  `backup.read_layout`, sonst `audioformats.audio_fingerprint`; verschiedene Formate sind nie „gleiches Audio“).
+- Plugin-Schritt: kann das Plugin das Format nicht (`Plugin.accepts`, #449), wird der Titel mit „übersprungen“
+  markiert (`skipped`, keine Stufen-Kopie; `track_path` überspringt den Schritt).
+- Bibliotheks-Index für Einkäufe, Warenkorb, Playlists und Mixe (`_pl_lib_index`) liest dieselben Formate.
+
 ### 7. Download gekaufter Titel (Beatport, später weitere)
 - Abgleich „gekauft“ ↔ „schon vorhanden“ und Download der fehlenden in den Eingangsordner.
 - Beatport hat keine öffentliche Download-Schnittstelle; das Beatport-Plugin nutzt heute den inoffiziellen Login.

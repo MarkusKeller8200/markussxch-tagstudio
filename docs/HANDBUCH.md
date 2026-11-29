@@ -259,7 +259,12 @@ in welchem Format unter welchem Namen steht, zeigt **Hilfe › ID3-Felder**.
   Hinweise im Dialog: MP3 → WAV/AIFF verbessert die Qualität nicht; WAV/AIFF → MP3 ist verlustbehaftet; Serato-Cues
   und -Beatgrid können sich bei MP3 um wenige Millisekunden verschieben. Braucht FFmpeg (kommt mit dem Stems-Plugin
   oder aus dem Suchpfad). Funktioniert auch ohne die Einstellung „WAV und AIFF“ für MP3 → WAV/AIFF.
-- Andere Bereiche (Vorbereiten, Einkäufe, Playlists, Snapshots) arbeiten vorerst weiterhin nur mit MP3.
+- **Vorbereiten, Einkäufe, Warenkorb und Playlists (#447, 5.1.0):** Die hier gewählten Formate gelten auch dort.
+  „Vorbereiten“ nimmt WAV, AIFF, FLAC und M4A aus dem Eingang und aus Quellen (auch in Beatport-ZIPs) auf, übernimmt sie
+  in die Bibliothek (mit Duplikatprüfung und „In Bibliothek aufgenommen“) – OGG und rohes AAC nicht, weil sie nur
+  gelesen werden. Plugin-Schritte, deren Plugin das Format nicht kann (z. B. Stems nur MP3), werden für diese Titel
+  übersprungen („übersprungen – Plugin kann WAV nicht“). Einkäufe, Warenkorb und der Abgleich von Playlists finden
+  die Dateien in der Bibliothek. Ohne Auswahl bleibt alles wie bisher (nur MP3). Snapshots arbeiten weiterhin nur mit MP3.
 
 ### Vorbereiten und Entdecken
 

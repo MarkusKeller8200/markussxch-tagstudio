@@ -88,5 +88,6 @@
 "{x} Datei(en) löschen": ["Delete {x} file(s)", "{x} Datei(e) lösche"],
 "{x} Stufen-Kopie(n) gelöscht.": ["{x} stage copy(ies) deleted.", "{x} Stufe-Kopie(e) glöscht."],
 "– davon {x} neu": ["– of which {x} new", "– devo {x} neu"],
-"– {x} neue(r) Download(s) zum Abholen": ["– {x} new download(s) to fetch", "– {x} neui Download(s) zum Abhole"]
+"– {x} neue(r) Download(s) zum Abholen": ["– {x} new download(s) to fetch", "– {x} neui Download(s) zum Abhole"],
+"übersprungen – Plugin kann {x} nicht": ["skipped – plugin cannot handle {x}", "übersprunge – s Plugin cha {x} nöd"]
 }

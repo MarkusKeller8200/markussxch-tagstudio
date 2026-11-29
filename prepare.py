@@ -181,8 +181,19 @@ def work_dir(w: dict) -> str:
     return os.path.dirname(os.path.normpath(w["inbox"])) if w.get("inbox") else ""
 
 
+MP3_ONLY = (".mp3",)
+
+
+def exts_of(w: dict | None) -> tuple:
+    """#447: Endungen, die der Workflow aufnimmt – MP3 plus die gewählten schreibbaren Formate (Session setzt
+    w["_exts"] aus der Einstellung „Weitere Formate“); ohne Angabe nur MP3 wie bisher."""
+    e = (w or {}).get("_exts")
+    return tuple(e) if e else MP3_ONLY
+
+
 def list_inbox(w: dict) -> list[str]:
-    """MP3 im Eingangsordner (relativ, mit Unterordnern)."""
+    """Audiodateien im Eingangsordner (relativ, mit Unterordnern) – MP3 bzw. die Formate aus exts_of(w)."""
+    exts = exts_of(w)
     root = w.get("inbox")
     if not root or not os.path.isdir(root):
         return []
@@ -190,7 +201,7 @@ def list_inbox(w: dict) -> list[str]:
     for d, dirs, files in os.walk(root):
         dirs[:] = [x for x in dirs if not x.startswith(".")]
         for n in files:
-            if n.lower().endswith(".mp3") and not n.startswith("."):
+            if n.lower().endswith(exts) and not n.startswith("."):
                 out.append(os.path.relpath(os.path.join(d, n), root).replace(os.sep, "/"))
     return sorted(out, key=str.lower)
 
@@ -203,7 +214,7 @@ def track_path(w: dict, st: dict, name: str, upto: int | None = None) -> str:
     path = os.path.join(w["inbox"], name)
     for s in steps:
         rec = (t.get("steps") or {}).get(s["id"]) or {}
-        if rec.get("state") not in ("done", "warn", "waiting"):
+        if rec.get("state") not in ("done", "warn", "waiting") or rec.get("skipped"):
             continue
         if s["type"] == "import" and rec.get("file"):
             path = rec["file"]
@@ -301,10 +312,11 @@ def _pattern_ok(name: str, pattern: str) -> bool:
     return not pats or any(fnmatch.fnmatchcase(name.lower(), p) for p in pats)
 
 
-def source_candidates(q: dict, st: dict) -> list[dict]:
-    """Neue Dateien einer Quelle: MP3 direkt im Ordner (ohne Unterordner) und MP3 in ZIP-Archiven.
-    → [{"key", "path", "member", "name", "size"}], ohne schon abgeholte."""
+def source_candidates(q: dict, st: dict, exts=MP3_ONLY) -> list[dict]:
+    """Neue Dateien einer Quelle: Audiodateien (MP3 bzw. exts, #447) direkt im Ordner (ohne Unterordner) und in
+    ZIP-Archiven. → [{"key", "path", "member", "name", "size"}], ohne schon abgeholte."""
     import zipfile
+    exts = tuple(exts or MP3_ONLY)
     folder = q.get("folder")
     if not folder or not os.path.isdir(folder):
         return []
@@ -319,7 +331,7 @@ def source_candidates(q: dict, st: dict) -> list[dict]:
             stt = os.stat(p)
         except OSError:
             continue
-        if low.endswith(".mp3") and _pattern_ok(n, q.get("pattern")):
+        if low.endswith(exts) and _pattern_ok(n, q.get("pattern")):
             k = _src_key(p, stt.st_size, stt.st_mtime)
             if k not in done:
                 out.append({"key": k, "path": p, "member": "", "name": n, "size": stt.st_size})
@@ -328,7 +340,7 @@ def source_candidates(q: dict, st: dict) -> list[dict]:
                 with zipfile.ZipFile(p) as z:
                     for zi in z.infolist():
                         base = os.path.basename(zi.filename)
-                        if zi.is_dir() or not base.lower().endswith(".mp3") or base.startswith((".", "._")) \
+                        if zi.is_dir() or not base.lower().endswith(exts) or base.startswith((".", "._")) \
                                 or not _pattern_ok(base, q.get("pattern")):
                             continue
                         k = _src_key(p, stt.st_size, stt.st_mtime) + "|" + zi.filename
@@ -368,10 +380,10 @@ def _free_name(folder: str, name: str, size: int, crc=None) -> tuple[str, bool]:
 
 
 def fetch_source(w: dict, q: dict, st: dict, cancel=None, progress=None) -> dict:
-    """Neue Dateien einer Quelle in den Eingang kopieren (ZIP: MP3 entpacken). Zustand st wird ergänzt."""
+    """Neue Dateien einer Quelle in den Eingang kopieren (ZIP: Audiodateien entpacken). Zustand st wird ergänzt."""
     import zipfile
     dest_dir = os.path.join(w["inbox"], q["sub"]) if q.get("sub") else w["inbox"]
-    cands = source_candidates(q, st)
+    cands = source_candidates(q, st, exts_of(w))
     got, same, errors = [], 0, []
     for i, c in enumerate(cands, 1):
         if cancel is not None and cancel.is_set():
@@ -474,6 +486,19 @@ def _norm(s: str) -> str:
     return re.sub(r"[^\w]+", " ", (s or "").lower()).strip()
 
 
+def audio_sig(path: str) -> tuple:
+    """(Format, Länge, Prüfsumme) der Audiodaten – MP3 über backup.read_layout, WAV/AIFF/FLAC/M4A über
+    audioformats.audio_fingerprint (#447). Verschiedene Formate sind nie „gleiches Audio“."""
+    import audioformats
+    k = audioformats.kind_of(path)
+    if k:
+        n, fp = audioformats.audio_fingerprint(path)
+        return k, n, fp
+    import backup
+    lay = backup.read_layout(path)
+    return "mp3", lay["audio_len"], lay["audio_md5"]
+
+
 def duplicates(src: str, lib_files, dest: str) -> list[str]:
     """Mögliche Doppel in der Bibliothek: gleicher Dateiname, gleiches Audio oder gleicher Künstler + Titel."""
     from id3tags import MP3File
@@ -484,7 +509,7 @@ def duplicates(src: str, lib_files, dest: str) -> list[str]:
     try:
         f = MP3File(src)
         key = (_norm(f.text("TPE1")), _norm(f.text("TIT2")))
-        lay = backup.read_layout(src)
+        sig = audio_sig(src)
     except Exception:  # noqa: BLE001
         return out
     for g in lib_files:
@@ -493,9 +518,8 @@ def duplicates(src: str, lib_files, dest: str) -> list[str]:
         if key[1] and (_norm(g.text("TPE1")), _norm(g.text("TIT2"))) == key:
             same = ""
             try:
-                gl = backup.read_layout(g.path)
-                same = " – gleiches Audio" if gl["audio_md5"] == lay["audio_md5"] and gl["audio_len"] == lay["audio_len"] else ""
-            except OSError:
+                same = " – gleiches Audio" if audio_sig(g.path) == sig else ""
+            except (OSError, ValueError):
                 pass
             out.append(f"gleicher Künstler und Titel: {os.path.basename(g.path)}{same}")
             if len(out) >= 5:

@@ -254,7 +254,12 @@ name each field is stored in each format.
   WAV/AIFF does not improve quality; WAV/AIFF → MP3 is lossy; Serato cues and beatgrid can shift by a few milliseconds
   with MP3. Needs FFmpeg (comes with the Stems plug-in or from the search path). Works for MP3 → WAV/AIFF even without
   the “WAV and AIFF” setting.
-- Other areas (prepare, purchases, playlists, snapshots) still work with MP3 only for now.
+- **Prepare, purchases, cart and playlists (#447, 5.1.0):** the formats chosen here apply there as well. “Prepare”
+  takes WAV, AIFF, FLAC and M4A from the inbox and from sources (also inside Beatport ZIPs) and moves them into the
+  library (with duplicate check and “added to library”) – not OGG or raw AAC, which are read-only. Plug-in steps whose
+  plug-in cannot handle the format (e.g. Stems: MP3 only) are skipped for these tracks (“skipped – plugin cannot handle
+  WAV”). Purchases, cart and playlist matching find the files in the library. Without a selection everything stays as
+  before (MP3 only). Snapshots still work with MP3 only.
 
 ### Prepare and discover
 

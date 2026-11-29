@@ -59,7 +59,14 @@ class PrepareMixin:
         for k, v in raw.items():
             w[k] = self._prep_ref_path(k, v)
         w["_raw"] = raw
+        w["_exts"] = list(self._prep_exts())
         return w
+
+    def _prep_exts(self) -> tuple:
+        """#447: MP3 plus die schreibbaren Formate aus „Weitere Formate“ (tag_formats) – ohne Auswahl nur MP3."""
+        import audioformats
+        ids = [i for i in self._tag_formats() if audioformats.FORMATS[i][4]]
+        return prepare.MP3_ONLY + audioformats.exts_for(ids)
 
     def prep_workflow_save(self, w) -> dict:
         raw = w.get("_raw") if isinstance(w, dict) and isinstance(w.get("_raw"), dict) else {}
@@ -94,6 +101,7 @@ class PrepareMixin:
         w = json.loads(json.dumps(self._prep_get(wid)))
         w["inbox"] = w["work"] = w["library"] = ""
         w.pop("_raw", None)
+        w.pop("_exts", None)
         for q in w.get("sources") or []:
             q["folder"] = ""
         for s in w["steps"]:
@@ -113,12 +121,14 @@ class PrepareMixin:
     def prep_pending(self) -> dict:
         """Für die Seitenleiste: Titel im Eingang, die noch nicht übernommen sind (alle Workflows, ohne Tags zu lesen)."""
         total, new, waiting = 0, 0, 0
+        exts = self._prep_exts()
         for w in self._prep_workflows():
             if not w.get("inbox"):
                 continue
+            w["_exts"] = list(exts)
             st = prepare.load_state(w["id"])
             for q in w.get("sources") or []:
-                waiting += len(prepare.source_candidates(q, st))
+                waiting += len(prepare.source_candidates(q, st, exts))
             imp = next((s["id"] for s in w["steps"] if s["type"] == "import"), None)
             for n in prepare.list_inbox(w):
                 t = st["tracks"].get(n)
@@ -151,7 +161,7 @@ class PrepareMixin:
             rows.append({"name": n, "cells": cells, "path": path, "exists": os.path.isfile(path),
                          "source": t.get("source", ""), "origin_file": t.get("origin_file", ""),
                          "missing_inbox": not os.path.isfile(os.path.join(w["inbox"], n)) if w["inbox"] else True})
-        waiting = {q["id"]: len(prepare.source_candidates(q, st)) for q in w.get("sources") or []}
+        waiting = {q["id"]: len(prepare.source_candidates(q, st, prepare.exts_of(w))) for q in w.get("sources") or []}
         refs = {k: {"raw": w["_raw"][k], "role": self._prep_ref_path(k, "")} for k in self.PREP_REFS}
         return {"workflow": w, "refs": refs, "sources_new": waiting, "workflows": [{"id": x["id"], "name": x["name"]} for x in self._prep_workflows()],
                 "rows": rows, "counts": counts, "types": prepare.STEP_TYPES, "states": prepare.STATES,
@@ -205,7 +215,8 @@ class PrepareMixin:
             lib_files = None
             if s["type"] == "import" and s.get("dup", True):
                 progress(("text", "Lese die Bibliothek (Duplikatprüfung) …"))
-                lib_files, _e = core.load_files(w["library"], True, cancel, None, None, self._list_cache_on())
+                lib_files, _e = core.load_files(w["library"], True, cancel, None, None, self._list_cache_on(),
+                                                exts=self._tag_exts())
             recipe = None
             if s["type"] == "recipe":
                 recipe = next((r for r in self.recipes()["recipes"] if r["id"] == s.get("recipe")), None)
@@ -226,6 +237,7 @@ class PrepareMixin:
                 t = st["tracks"].setdefault(n, {"added": prepare.now(), "steps": {}})
                 rec = t.setdefault("steps", {}).setdefault(sid, {})
                 rec.update(note="", viol=[])
+                rec.pop("skipped", None)
                 src = prepare.track_path(w, st, n, upto=i)
                 try:
                     if not os.path.isfile(src):
@@ -271,6 +283,17 @@ class PrepareMixin:
                         rec.update(state="done", at=prepare.now(), file=src, note="vollständig")
                     elif s["type"] == "plugin":
                         from id3tags import MP3File
+                        try:
+                            pl = self.plugins.get(s.get("plugin"))
+                        except (KeyError, AttributeError):
+                            pl = None
+                        if pl is not None and not pl.accepts(src):                 # #447/#449: z. B. Stems nur MP3
+                            import audioformats
+                            fmt = audioformats.FORMATS[audioformats.kind_of(src)][1].split(" (")[0]
+                            rec.update(state="done", at=prepare.now(), file=src, skipped=True,
+                                       note=f"übersprungen – Plugin kann {fmt} nicht")
+                            done += 1
+                            continue
                         dst = os.path.join(prepare.work_dir(w), s["folder"], n)
                         prepare.copy_file(src, dst)
                         if s.get("protect"):
