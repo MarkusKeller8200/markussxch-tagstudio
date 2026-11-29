@@ -22,7 +22,11 @@ ersten Übergabe vom 2026-10-10), Konzepte in `docs/KONZEPT-*.md`. Bei jeder Üb
     `tag_version_plan`, `tag_version_apply` (ConvertMixin, in `_PASS`), Filter `tag_field_filter("@versions")`,
     Tagger „+WAV“-Hinweis, Rechtsklick-Einträge (`tgVersMenuItems`, `tgVersionDialog`), Vergleich `_pair_other_ext`.
     Katalog `web/i18n/formats.json`. KONZEPT-FORMATE §5a.
-- **Offen:** #473 erst nach Messreihe; #471 Häkchen; GitHub-Settings (Beschreibung, Vorschaubild) beim User.
+  - #473 Teil 1 (ac47bbf, Auftrag User 18:57 „weiterarbeiten“): Serato aus FLAC/OGG/M4A lesen – `serato.blobs_of`
+    (Base64-Hülle, Namen `VORBIS_NAMES`/`MP4_NAMES`), genutzt von `of_file`, `cues.read`, Player-Wellenform; Tagger-Zeilen
+    `SERATO:<Name>` (nur lesen). KONZEPT-FORMATE §5b. Label bleibt `_2 in Arbeit` (Teil 2 Bewertung offen).
+- **Offen:** #473 Teil 2 (Bewertung) erst nach Messreihe; #471 Häkchen; GitHub-Settings (Beschreibung, Vorschaubild)
+  beim User; #474 (Webseite, aus anderer Sitzung) im Beta-Test.
 - **Beim Release 5.1.0:** `formatpairs` in `packaging/build.py › HIDDEN`. Keine Plugin-Änderung bisher.
 - Tests: 939 Unit-Tests; neue Oberflächentests `test_prepare_wav_aiff`, `test_tagger_format_versions`.
 
