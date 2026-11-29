@@ -285,6 +285,7 @@ async function tgAdopt(tr, path, recursive) {
   if (typeof pqAfterTaggerLoad === "function") pqAfterTaggerLoad();
   if (TG.fieldFilter) { const ff = TG.fieldFilter; tgSetFieldFilter(ff.key, ff.mode, ff.label); }   // #158: Indizes neu
   if (TG.plFilter) tgSetPlFilter(TG.plFilter.id);                          // #268: Indizes neu
+  tgVersLoad();                                                            // #450
   if (typeof plsAfterTaggerLoad === "function") plsAfterTaggerLoad();
   TG.moodSuggest = null;                                                    // #12: Vorschläge neu sammeln     // #138 Warteschlange
 }
@@ -297,6 +298,7 @@ async function taggerRefresh() {
   TG.sel = new Set([...TG.sel].filter((i) => i < TG.rows.length));
   tgApplyOrder();
   await tgLoadDetail();
+  tgVersLoad();                                                            // #450: Künstler/Titel können sich geändert haben
 }
 
 async function tgLoadDetail() {
@@ -394,7 +396,7 @@ const TG_FEAT_ALIAS = { energie: "ENERGY", tanz: "DANCEABILITY", dance: "DANCEAB
 async function tgSetFieldFilter(key, mode = "has", label = "") {
   if (!key) { TG.fieldFilter = null; tgFieldFilterChip(); tgApplyOrder(); return; }
   const r = await call("tag_field_filter", key);
-  TG.fieldFilter = { key, mode, label: label || key, has: new Set(r.has), n: r.has.length };
+  TG.fieldFilter = { key, mode, label: label || r.label || key, has: new Set(r.has), n: r.has.length };
   tgFieldFilterChip();
   tgApplyOrder();
 }
@@ -476,6 +478,12 @@ function tgFieldFilterChip() {
   el.hidden = !f;
   if (!f) { el.innerHTML = ""; return; }
   const total = TG.rows.filter((r) => r.parent === undefined).length;
+  if (f.key === "@versions") {                                             // #450
+    el.innerHTML = `<span class="chip" title="Gleicher Titel auch in einem anderen Format (ISRC bzw. Künstler, Titel und Länge)">Formate <b>${esc(f.label)}</b></span>
+    <span class="seg sm"><button data-ffm="has" class="${f.mode === "has" ? "on" : ""}" title="Titel, die es auch in einem anderen Format gibt">mehrfach ${fmtN(f.n)}</button><button data-ffm="miss" class="${f.mode === "miss" ? "on" : ""}" title="Titel nur in einem Format">einfach ${fmtN(Math.max(0, total - f.n))}</button></span>
+    <button class="x" data-ffx title="Filter aufheben" aria-label="Filter aufheben">✕</button>`;
+    return;
+  }
   el.innerHTML = `<span class="chip" title="${esc(f.key)}">Feld <b>${esc(f.label)}</b></span>
     <span class="seg sm"><button data-ffm="has" class="${f.mode === "has" ? "on" : ""}" title="Titel mit diesem Feld">vorhanden ${fmtN(f.n)}</button><button data-ffm="miss" class="${f.mode === "miss" ? "on" : ""}" title="Titel ohne dieses Feld – zum Vervollständigen">fehlt ${fmtN(Math.max(0, total - f.n))}</button></span>
     <button class="x" data-ffx title="Feld-Filter aufheben" aria-label="Feld-Filter aufheben">✕</button>`;
@@ -609,7 +617,7 @@ function drawTgList() {
 /** Eine Zelle der Dateiliste (#152/#154) */
 function tgCell(r, c, v, name, fit) {
   switch (c) {
-    case "name": return `<span class="fn">${LAYOUT.tg_cover_col && v.child === undefined ? `<span class="tg-thumb${r.ch ? "" : " none"}"${r.ch ? ` data-ch="${r.ch}"` : ""}>${r.ch && !TG.scrolling && TG_THUMBS.get(r.ch) ? `<img src="${esc(TG_THUMBS.get(r.ch))}" alt="" decoding="async">` : ""}</span>` : ""}${name}${rateMini(r.rating, r.like)}</span>`;
+    case "name": return `<span class="fn">${LAYOUT.tg_cover_col && v.child === undefined ? `<span class="tg-thumb${r.ch ? "" : " none"}"${r.ch ? ` data-ch="${r.ch}"` : ""}>${r.ch && !TG.scrolling && TG_THUMBS.get(r.ch) ? `<img src="${esc(TG_THUMBS.get(r.ch))}" alt="" decoding="async">` : ""}</span>` : ""}${name}${tgVersChip(r)}${rateMini(r.rating, r.like)}</span>`;
     case "TBPM": return `<span class="num">${esc(r.TBPM)}</span>`;
     case "camelot": return `<span title="${esc(r.TKEY)}">${r.camelot ? keyBadge(r.camelot, fit.size && !TG.sel.has(r.i) ? (fit.has(r.camelot) ? "fit" : "") : "") : `<span class="mx" translate="no">${esc(r.TKEY)}</span>`}</span>`;
     case "len": return `<span class="num">${tgMmss(r.len)}</span>`;
@@ -2037,3 +2045,53 @@ async function tgOriginDialog(preset = "") {
     onKey: (d) => { setW((LAYOUT.tg_edit_w || 430) - d); saveUi("tg_edit_w"); },
   });
 })();
+
+// ====================================================================== #450 Gleicher Titel in mehreren Formaten
+/** Fassungen in anderen Formaten holen (nur wenn ausser MP3 etwas geladen ist). */
+async function tgVersLoad() {
+  if (!TG.rows || !TG.rows.some((r) => r.fmt && r.fmt !== "MP3")) { TG.vers = null; return; }
+  try { TG.vers = (await call("tag_versions")).of; } catch (_e) { TG.vers = null; }
+  drawTgList();
+}
+
+function tgVersOf(i) { return (TG.vers && TG.vers[String(i)]) || []; }
+
+function tgVersChip(r) {
+  const o = tgVersOf(r.i);
+  if (!o.length) return "";
+  const fm = [...new Set(o.map((j) => (TG.rows[j] && TG.rows[j].fmt) || "?"))].join(", ");
+  return ` <span class="tg-vers" title="Gleicher Titel auch als ${esc(fm)} geladen – Rechtsklick › Tags auf andere Fassung übertragen …">+${esc(fm)}</span>`;
+}
+
+/** Einträge für das Kontextmenü des Taggers */
+function tgVersMenuItems(i) {
+  const items = [];
+  for (const j of tgVersOf(i)) {
+    const r = TG.rows[j];
+    if (r) items.push({ label: `Tags auf andere Fassung übertragen → ${r.fmt}: ${r.name} …`, run: () => tgVersionDialog(i, j) });
+  }
+  if (TG.vers && Object.keys(TG.vers).length) items.push({ label: "Nur Titel in mehreren Formaten zeigen", run: () => tgSetFieldFilter("@versions", "has") });
+  return items;
+}
+
+async function tgVersionDialog(src, dst) {
+  let pv;
+  try { pv = await call("tag_version_plan", src, dst); } catch (e) { return toast(String(e.message || e)); }
+  const st = { copy: "übertragen", same: "gleich", lost: "geht verloren", bound: "" };
+  const rows = pv.rows.filter((x) => x.state !== "same");
+  const nSame = pv.rows.length - rows.length;
+  const notes = [`Von <b translate="no">${esc(pv.src_name)}</b> (${esc(pv.src_fmt)}) auf <b translate="no">${esc(pv.dst_name)}</b> (${esc(pv.dst_fmt)}). Im Ziel wird nichts gelöscht, das Audio bleibt unverändert; gespeichert wird erst mit „Speichern“, Rückgängig ist möglich.`];
+  if (nSame) notes.push(`${fmtN(nSame)} Feld(er) sind schon gleich.`);
+  if (pv.bound.length) notes.push(`Nicht übertragen (gehören zur Datei bzw. zum Audio, z. B. Serato-Analysen, Wellenform, Beatgrid, Lautheit): ${esc(pv.bound.join(", "))}`);
+  if (rows.some((x) => x.state === "lost")) notes.push(`Felder mit „geht verloren“ kann ${esc(pv.dst_fmt)} nicht speichern.`);
+  if (pv.dirty) notes.push("<b>Hinweis:</b> Die Ziel-Datei hat ungespeicherte Änderungen – sie bleiben erhalten.");
+  const html = `<div class="hint">${notes.join("<br>")}</div>
+    <div class="fx-table" style="max-height:45vh;margin-top:8px"><table><thead><tr><th></th><th>Feld</th><th>Bisher</th><th>Neu</th><th></th></tr></thead><tbody>${rows.map((x) =>
+      `<tr class="${x.state === "lost" ? "gone" : ""}"><td>${x.state === "copy" ? `<input type="checkbox" checked data-vk="${esc(x.key)}">` : ""}</td><td translate="no">${esc(x.key)}</td><td class="sm" translate="no">${esc(x.old)}</td><td class="sm" translate="no">${esc(x.new)}</td><td class="sm">${st[x.state] || ""}</td></tr>`).join("") || `<tr><td colspan="5">Nichts zu übertragen.</td></tr>`}</tbody></table></div>`;
+  const keys = await modal({ title: "Tags auf andere Fassung übertragen", wide: true, html,
+    buttons: [{ label: "Abbrechen", value: null }, { label: "Übertragen", value: true, primary: true }],
+    collect: (b) => [...b.querySelectorAll("[data-vk]:checked")].map((c) => c.dataset.vk) });
+  if (!keys) return;
+  if (!keys.length) return toast("Keine Felder ausgewählt.");
+  taggerApplyDetail(await call("tag_version_apply", src, dst, keys));
+}

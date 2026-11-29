@@ -169,7 +169,40 @@ def pair_files(left, right, mode, left_root="", right_root=""):
         else:
             pairs.append((l, None))
     pairs += [(None, r) for r in right if id(r) not in used]
+    if mode == "filename":
+        pairs = _pair_other_ext(pairs, left_root, right_root)
     return pairs
+
+
+def _pair_other_ext(pairs, left_root, right_root):
+    """#450: im Modus „Dateiname“ übrig gebliebene Titel mit gleichem Namen, aber anderem Format (a.mp3 ↔ a.wav)
+    zusammenführen – nur eindeutige Fälle."""
+    def stem(f, root):
+        return os.path.splitext(_key(f, "filename", root))[0]
+    lone_l = [l for l, r in pairs if r is None and l is not None]
+    lone_r = [r for l, r in pairs if l is None and r is not None]
+    if not lone_l or not lone_r:
+        return pairs
+    by = {}
+    for r in lone_r:
+        by.setdefault(stem(r, right_root), []).append(r)
+    match = {}
+    for l in lone_l:
+        c = by.get(stem(l, left_root)) or []
+        if len(c) == 1 and sum(1 for x in lone_l if stem(x, left_root) == stem(l, left_root)) == 1:
+            match[id(l)] = c[0]
+    if not match:
+        return pairs
+    taken = {id(r) for r in match.values()}
+    out = []
+    for l, r in pairs:
+        if l is not None and r is None and id(l) in match:
+            out.append((l, match[id(l)]))
+        elif l is None and r is not None and id(r) in taken:
+            continue
+        else:
+            out.append((l, r))
+    return out
 
 
 def all_keys(a: MP3File | None, b: MP3File | None):

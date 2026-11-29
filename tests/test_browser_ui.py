@@ -2139,6 +2139,45 @@ class UiTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(lib, "Wellen.wav")))
         self.assertTrue(os.path.isfile(os.path.join(lib, "Ebbe.aiff")))
 
+    def test_tagger_format_versions(self):
+        """#450: MP3 und WAV desselben Titels (ISRC) – Hinweis, Filter „mehrfach“, Tags MP3 → WAV übertragen."""
+        from id3tags import MP3File
+        from test_chunktags import make_wav
+        pg = self.pg
+        mp3 = os.path.join(self.lib, "01 Ton 220.mp3")
+        f = MP3File(mp3)
+        f.set_text("TSRC", "CHA012600001")
+        f.save()
+        wav = os.path.join(self.lib, "zz Ton 220.wav")
+        make_wav(wav)
+        g = MP3File(wav)
+        g.set_text("TIT2", "Ton 220")
+        g.set_text("TSRC", "CH-A01-26-00001")
+        g.save()
+        pg.evaluate("call('set_tag_formats', ['wav'])")
+        pg.click('.nav[data-module="tagger"]')
+        pg.fill("#tgPath", self.lib)
+        pg.click("#tgLoad")
+        pg.wait_for_function("TG.loaded && TG.rows.length === 4")
+        self.assertTrue(self.until("document.querySelectorAll('#tgInner .tg-vers').length === 2"))
+        im = pg.evaluate("TG.rows.find(r => r.name === '01 Ton 220.mp3').i")
+        iw = pg.evaluate("TG.rows.find(r => r.name === 'zz Ton 220.wav').i")
+        self.assertIn("WAV", pg.inner_text(f'.tg-row[data-i="{im}"] .tg-vers'))
+        pg.click(f'.tg-row[data-i="{im}"] .nm', button="right")
+        pg.click("#menu button >> text=Nur Titel in mehreren Formaten zeigen")
+        pg.wait_for_function("TG.order.length === 2")
+        self.assertIn("mehrfach 2", pg.inner_text("#tgFieldFilter"))
+        pg.click(f'.tg-row[data-i="{im}"] .nm', button="right")
+        pg.click("#menu button >> text=Tags auf andere Fassung übertragen")
+        pg.wait_for_selector('#modal [data-vk="TBPM"]')
+        self.assertTrue(pg.is_checked('#modal [data-vk="TBPM"]'))
+        self.assertIn("schon gleich", pg.inner_text("#modal"))                            # z. B. TIT2
+        pg.click("#mBtns .primary")
+        pg.wait_for_function(f"TG.rows[{iw}].TBPM === '124' && TG.rows[{iw}].modified")
+        self.assertEqual(MP3File(wav).text("TBPM"), "")                                   # erst mit Speichern
+        pg.click('[data-ffx]')
+        pg.wait_for_function("TG.order.length === 4")
+
     def test_discover_tab(self):
         """#120: Entdecken – Liste, Merken, Filter, Folgen-Dialog."""
         pg = self.pg

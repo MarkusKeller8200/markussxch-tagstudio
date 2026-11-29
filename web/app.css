@@ -1991,3 +1991,7 @@ html.i18n-wait body{visibility:hidden}
 #stCloud .primary.sm,#stCloud .ghost.sm,#stCloud .st-row .inp,#stCloud select.inp{height:34px;box-sizing:border-box}
 #stCloud .primary.sm{padding:0 14px;font-size:13px}
 .upd-pop .upd-notes{max-height:34vh;overflow:auto;margin:6px 0 10px}   /* #417 */
+
+/* #450 gleicher Titel in mehreren Formaten */
+.tg-vers{display:inline-block;height:auto;padding:0 6px;margin-left:4px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);font-size:10.5px;font-weight:600;line-height:16px;vertical-align:middle}
+.fx-table tr.gone td{opacity:.6}

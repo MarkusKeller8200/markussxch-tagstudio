@@ -76,3 +76,40 @@ class ConvertMixin:
             return {"done": done, "errors": errors, "message": msg,
                     "folder": os.path.dirname(done[0]) if done else ""}
         return self._run("convert", "Umwandeln", job)
+
+    # ------------------------------------------------------------------ #450 gleicher Titel in mehreren Formaten
+    def tag_versions(self) -> dict:
+        """Fassungen desselben Titels in anderen Formaten unter den geladenen Tagger-Titeln (ohne Stems).
+        → {"of": {Index: [andere Indizes]}, "groups": n}"""
+        import formatpairs
+        with self.lock:
+            idx = [i for i in range(len(self.tag_files)) if i not in self.tag_parent]
+            files = [self.tag_files[i] for i in idx]
+            sub = formatpairs.others(files)
+        of = {str(idx[i]): [idx[j] for j in js] for i, js in sub.items()}
+        return {"of": of, "groups": len({tuple(sorted([int(k), *v])) for k, v in of.items()})}
+
+    def tag_version_plan(self, src, dst) -> dict:
+        """Vorschau „Tags auf andere Fassung übertragen“ (src → dst, Indizes im Tagger)."""
+        import formatpairs
+        with self.lock:
+            a, b = self.tag_files[int(src)], self.tag_files[int(dst)]
+            p = formatpairs.plan(a, b)
+            p.update(src=int(src), dst=int(dst), src_name=os.path.basename(a.path), dst_name=os.path.basename(b.path),
+                     dirty=b.is_modified())
+            return p
+
+    def tag_version_apply(self, src, dst, keys=None) -> dict:
+        """Felder übertragen – im Speicher mit Rückgängig, gespeichert wird wie immer über „Speichern“."""
+        import formatpairs
+        with self.lock:
+            a, b = self.tag_files[int(src)], self.tag_files[int(dst)]
+            self.undo.checkpoint("Tags auf andere Fassung übertragen", [b])
+            n = formatpairs.apply(a, b, keys)
+            self.undo.commit()
+            d = self.tag_detail([int(dst)])
+            d["rows"] = [self._tag_row(i, f) for i, f in enumerate(self.tag_files)]
+            d["message"] = (f"{n} Feld(er) auf {os.path.basename(b.path)} übertragen – noch nicht gespeichert." if n
+                            else "Nichts zu übertragen – die Felder sind schon gleich.")
+            d["changed"] = n
+            return d

@@ -16,6 +16,10 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
   „In Bibliothek aufgenommen“); Plugin-Schritte für Formate, die das Plugin nicht kann, werden übersprungen. Einkäufe,
   Warenkorb und Playlists finden WAV/AIFF/FLAC/M4A in der Bibliothek. Beim Umbenennen im Korrekturfenster bleibt die
   Endung erhalten (bisher immer `.mp3`).
+- **Gleicher Titel in mehreren Formaten (#450):** Der Tagger erkennt Fassungen desselben Titels in anderen Formaten
+  (ISRC bzw. Künstler, Titel und Länge), zeigt „+WAV“/„+MP3“ beim Dateinamen, filtert „Nur Titel in mehreren Formaten“
+  und überträgt Tags auf die andere Fassung (Vorschau je Feld, ohne Serato-/Audio-Analysen, nichts wird gelöscht). Der
+  Vergleich paart im Modus „Dateiname“ auch `Titel.mp3` ↔ `Titel.wav`. Neues Modul `formatpairs.py`.
 
 ## [5.0.0] – 2026-11-29
 

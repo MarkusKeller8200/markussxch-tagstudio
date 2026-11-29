@@ -113,6 +113,20 @@ Bewertung (POPM) und Serato-Anzeige in FLAC/M4A (eigenes Issue in 5.1.0).
 3. **Stufe 3:** #265 M4A.
 4. **Stufe 4:** #266 OGG/Opus, eventuell nur Lesen.
 
+## 5a. Gleicher Titel in mehreren Formaten (#450, 5.1.0)
+
+- **Erkennen** (`formatpairs.py`): verschiedene Formate und gleiche ISRC – ohne ISRC gleiche Künstler + Titel
+  (normalisiert) und Länge ± 3 s. Zwei Dateien im selben Format sind Doppel, keine Fassungen.
+- **Tagger:** Hinweis „+WAV“ (bzw. „+MP3“ …) beim Dateinamen, Filter „In mehreren Formaten“ (`tag_field_filter("@versions")`,
+  Chip „mehrfach / einfach“), Rechtsklick › „Tags auf andere Fassung übertragen → WAV: …“ mit Vorschau je Feld.
+- **Übertragen:** nur im Speicher (Rückgängig, Speichern wie immer), nie Felder im Ziel löschen. Nie übertragen werden
+  an Audio bzw. Datei gebundene Felder (`formatpairs.BOUND`: GEOB/Serato, PRIV, TLEN, Beatgrid, Lautheit/ReplayGain,
+  Aufnahme-/Bearbeitungszeit, Encoder). Felder, die das Ziel-Format nicht speichern kann (z. B. POPM in FLAC/M4A bis #473),
+  zeigt die Vorschau als „geht verloren“ (Probelauf der Format-Schicht ohne Schreiben). Nur-lesen-Formate (OGG, AAC)
+  sind kein Ziel.
+- **Vergleich:** Im Modus „Dateiname“ werden übrig gebliebene Titel mit gleichem Namen, aber anderer Endung gepaart
+  (`a.mp3` ↔ `a.wav`, nur eindeutige Fälle).
+
 ## 6. Offen
 
 - Sollen diese Formate in die Bibliothek (nicht nur Stems/Vorbereiten)? (Frage aus KONZEPT-WAV)

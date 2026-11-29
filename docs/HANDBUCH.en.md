@@ -260,6 +260,13 @@ name each field is stored in each format.
   plug-in cannot handle the format (e.g. Stems: MP3 only) are skipped for these tracks (“skipped – plugin cannot handle
   WAV”). Purchases, cart and playlist matching find the files in the library. Without a selection everything stays as
   before (MP3 only). Snapshots still work with MP3 only.
+- **Same track in several formats (#450, 5.1.0):** if a track exists e.g. as MP3 and as WAV (same ISRC, or same artist,
+  title and length), the tagger shows “+WAV” or “+MP3” next to the file name. Right-click › **Show only tracks in
+  several formats** filters the list (“several” / “one”); right-click › **Copy tags to other version → WAV: …** copies
+  the fields with a preview (tick per field). Nothing is deleted in the target, the audio stays unchanged, it is only
+  saved with “Save”. Fields that belong to the file or the audio (Serato analyses, waveform, beatgrid, loudness,
+  “added to library”) are never copied; fields the target format does not know (e.g. rating in FLAC) are shown as
+  “will be lost”. In the **comparison** (mode “file name”) `Track.mp3` and `Track.wav` are shown as a pair.
 
 ### Prepare and discover
 

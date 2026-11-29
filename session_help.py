@@ -167,6 +167,11 @@ class HelpMixin:
 
     def tag_field_filter(self, key) -> dict:
         """Indizes der im Tagger geladenen Titel, die das Feld (bzw. Muster) haben → Filter in der Liste."""
+        if key == "@versions":                                  # #450: auch in einem anderen Format vorhanden
+            of = self.tag_versions()["of"]
+            with self.lock:
+                return {"key": key, "label": "In mehreren Formaten", "has": sorted(int(k) for k in of),
+                        "count": len(self.tag_files)}
         with self.lock:
             hit = [i for i, f in enumerate(self.tag_files)
                    if taghelp.matches(sorted({taghelp._family(k) for k in f.items}), str(key or ""))]
