@@ -1,8 +1,30 @@
 # Übergabe an einen neuen Chat
 
-Stand: **2026-11-29 (18:05): v5.0.0 „TagStudioSX“ final, 5.1.0 vorbereitet** (siehe „Start 5.1.0“). Davor: Release 5.0.0, Umbenennung TagStudioSX, v4.16.0 (08.11.2026).
+Stand: **2026-11-29 (19:30): 5.1.0 „Audioformate II“ in Arbeit** (siehe „Sitzung 29.11.2026 – 5.1.0“). Davor: v5.0.0 final. Davor: Release 5.0.0, Umbenennung TagStudioSX, v4.16.0 (08.11.2026).
 [PROJEKTSTAND.md](PROJEKTSTAND.md) (aktuell), [PROJEKTSTAND-ARCHIV.md](PROJEKTSTAND-ARCHIV.md) (Verlauf bis 3.5.0, mit der
 ersten Übergabe vom 2026-10-10), Konzepte in `docs/KONZEPT-*.md`. Bei jeder Übergabe nachführen.
+
+## Sitzung 29.11.2026 (18:11–) – 5.1.0 „Audioformate II“ (Meilenstein #36)
+
+- **Entscheid User 18:11:** Vorschlag angenommen und zur selbständigen Umsetzung freigegeben – Meilenstein #36 =
+  #446 Messreihe, #473 Bewertung/Serato in FLAC/M4A (neu, nach der Messreihe), #447, #450; vorher aufräumen.
+- **Aufgeräumt:** #428, #429, #432 geschlossen (not planned, Kommentar). #471 Durchsicht kommentiert – `--apply` erst
+  nach den Häkchen des Users. Branch `rebrand/tagstudiosx` **nicht** gelöscht (Rückfrage offen).
+- **Umgesetzt, alle `_3 Beta-Test`:**
+  - #446 (950c3aa): `tools/formatcheck.py` mit Chunk-Details (Tag-Chunk, ID3-Version, INFO/AIFF-Text, weitere Chunks,
+    SHA-256), `--program`, `--table`; Ablauf KONZEPT-FORMATE §2.1, Ablage `docs/messreihe/` (nur JSON). **Wartet auf die
+    Prüfberichte des Users** (Engine DJ, Serato, Rekordbox, VirtualDJ; WAV + AIFF).
+  - #447 (df2ada0): Vorbereiten/Einkäufe/Warenkorb/Playlists mit den Formaten aus `tag_formats` (nur schreibbare):
+    `prepare.exts_of`/`w["_exts"]` (`Session._prep_exts`, nicht gespeichert/exportiert), `prepare.audio_sig`,
+    Plugin-Schritt überspringt Formate (`Plugin.accepts`, `rec["skipped"]`), `_pl_lib_index`/Abholen mit `exts`,
+    Korrekturfenster behält die Endung. KONZEPT-VORBEREITEN §6a.
+  - #450 (e6923b7): `formatpairs.py` (Gruppen, `plan`, `apply`, `BOUND`), Session `tag_versions`,
+    `tag_version_plan`, `tag_version_apply` (ConvertMixin, in `_PASS`), Filter `tag_field_filter("@versions")`,
+    Tagger „+WAV“-Hinweis, Rechtsklick-Einträge (`tgVersMenuItems`, `tgVersionDialog`), Vergleich `_pair_other_ext`.
+    Katalog `web/i18n/formats.json`. KONZEPT-FORMATE §5a.
+- **Offen:** #473 erst nach Messreihe; #471 Häkchen; GitHub-Settings (Beschreibung, Vorschaubild) beim User.
+- **Beim Release 5.1.0:** `formatpairs` in `packaging/build.py › HIDDEN`. Keine Plugin-Änderung bisher.
+- Tests: 939 Unit-Tests; neue Oberflächentests `test_prepare_wav_aiff`, `test_tagger_format_versions`.
 
 ## Start 5.1.0 (Übergabe 29.11.2026, 18:05)
 

@@ -1,6 +1,10 @@
 # TagStudioSX – Projektstand (bis 4.16: MarKusSXCH TagStudio)
 
-> Stand 2026-11-29 (18:05): **v5.0.0 „TagStudioSX“ final veröffentlicht** (Release `v5.0.0`, Windows + macOS
+> Stand 2026-11-29 (19:30): **5.1.0 „Audioformate II“ in Arbeit** (Meilenstein #36): #446 Messreihe-Werkzeug
+> (wartet auf Prüfberichte des Users), #447 WAV/AIFF in Vorbereiten/Einkäufe/Warenkorb, #450 gleicher Titel in mehreren
+> Formaten (`formatpairs.py`) – alle `_3 Beta-Test`; #473 Bewertung/Serato in FLAC/M4A nach der Messreihe.
+>
+> Davor 2026-11-29 (18:05): **v5.0.0 „TagStudioSX“ final veröffentlicht** (Release `v5.0.0`, Windows + macOS
 > beglaubigt, 27 Dateien `TagStudioSX-5.0.0-…`). Meilenstein #35 „5.0.0 – TagStudioSX (Rebrand)“ mit #461–#469 und #472
 > (Unterstützen: GitHub Sponsors/Ko-fi, Hinweis einmal je Version) geschlossen; #439–#441, #445, #457 („GitHub &
 > Webseite“) getestet und geschlossen. markussx.ch: PR #41 zusammengeführt (Version 5.0.0, Unterstützen-Links).
