@@ -68,12 +68,12 @@ Alles im Detail im **[Handbuch](docs/HANDBUCH.md)**.
 
 ## Neu in den letzten Versionen
 
+- **5.0 – TagStudioSX:** neuer Name und Markenauftritt; Programm und Downloads heissen `TagStudioSX`. Daten,
+  Einstellungen und Tags in den Musikdateien bleiben unverändert. Unter macOS von 4.16 aus einmal von Hand installieren.
+- **4.16 – Weitere Formate:** FLAC, M4A (AAC/ALAC), OGG/Opus, WAV und AIFF im Tagger und im Player, Umwandeln zwischen
+  den Formaten, Formate je Plugin, Bilder im Handbuch.
 - **4.15 – Warenkorb:** Trackliste einfügen (1001Tracklists, MixID …) oder aus den Ideen übernehmen, Assistent mit
   Vorschau, bereits gekaufte erkennen, Einkaufsliste als Beatport-Playlist senden, Historik „Offen/Gekauft“.
-- **4.14 – Cloud & Spotify:** Spiegel der Bibliothek und Sicherung der Programmdaten in der Cloud, Spotify als Quelle
-  für Entdecken und Ideen, Update-Benachrichtigung, SHA-256-Prüfsummen der Installer.
-- **4.13 – Ideen & Mixe:** Wunschlisten auf der Seite „Ideen“, Titel in DJ-Mixes erkennen („Mix analysieren“,
-  MixID-Tracklisten), macOS-App signiert und von Apple beglaubigt.
 
 Alle Änderungen: [CHANGELOG](CHANGELOG.md).
 

@@ -138,11 +138,12 @@ PICS = [("discover", "Entdecken – Neues von gefolgten Künstlern und Labels"),
         ("compare", "Vergleich – Unterschiede je Feld, per Pfeil übernehmen"),
         ("djset", "DJ-Set – Weg durch das Camelot-Rad, Energie und BPM"),
         ("mixes", "Mixe – Titel in DJ-Mixes erkennen")]
-NEWS = [("4.15 – Warenkorb", "Trackliste einfügen (1001Tracklists, MixID …) oder aus den Ideen übernehmen, Assistent mit Vorschau, "
-         "bereits gekaufte erkennen, Einkaufsliste als Beatport-Playlist senden."),
-        ("4.14 – Cloud & Spotify", "Spiegel der Bibliothek und Sicherung der Programmdaten in der Cloud, Spotify für Entdecken und "
-         "Ideen, Update-Benachrichtigung, Prüfsummen der Installer."),
-        ("4.13 – Ideen & Mixe", "Wunschlisten, Titel in DJ-Mixes erkennen, macOS-App signiert und von Apple beglaubigt.")]
+NEWS = [("5.0 – TagStudioSX", "Neuer Name und Markenauftritt, Programm und Downloads heissen TagStudioSX. Daten, Einstellungen "
+         "und Tags bleiben unverändert. Unter macOS von 4.16 aus einmal von Hand installieren."),
+        ("4.16 – Weitere Formate", "FLAC, M4A (AAC/ALAC), OGG/Opus, WAV und AIFF im Tagger und im Player, Umwandeln zwischen den "
+         "Formaten, Formate je Plugin, Bilder im Handbuch."),
+        ("4.15 – Warenkorb", "Trackliste einfügen (1001Tracklists, MixID …) oder aus den Ideen übernehmen, Assistent mit Vorschau, "
+         "bereits gekaufte erkennen, Einkaufsliste als Beatport-Playlist senden.")]
 
 
 def pic(name: str, alt: str) -> str:
