@@ -107,5 +107,67 @@ class TestSerato(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
 
+def envelope(name, data, wrap=72):
+    """Serato-Hülle für FLAC/OGG/M4A: Base64 von MIME\\0 Dateiname\\0 Name\\0 Daten, in Zeilen umbrochen."""
+    import base64
+    raw = base64.b64encode(b"application/octet-stream\x00\x00" + name.encode() + b"\x00" + data).decode()
+    return "\n".join(raw[i:i + wrap] for i in range(0, len(raw), wrap))
+
+
+class TestSeratoOtherFormats(unittest.TestCase):
+    """#473: Serato-Daten aus FLAC (Vorbis-Kommentare) und M4A (----:com.serato.dj) lesen – nur lesen."""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def test_flac(self):
+        import cues
+        from id3tags import MP3File
+        from test_formats import make_flac
+        p = os.path.join(self.d, "a.flac")
+        make_flac(p, ["TITLE=x", "SERATO_MARKERS_V2=" + envelope("Serato Markers2", SERATO),
+                      "SERATO_BEATGRID=" + envelope("Serato BeatGrid", grid([], 0.25, 126.0)),
+                      "SERATO_OVERVIEW=" + envelope("Serato Overview", OVERVIEW),
+                      "SERATO_ANALYSIS=" + __import__("base64").b64encode(ANALYSIS).decode()])   # ohne Hülle
+        f = MP3File(p)
+        names = [n for n, _d in serato.blobs_of(f)]
+        self.assertEqual(sorted(names), ["Serato Analysis", "Serato BeatGrid", "Serato Markers2", "Serato Overview"])
+        o = serato.of_file(f)
+        self.assertEqual((o["BeatGrid"]["bpm"], o["BeatGrid"]["first"]), (126.0, 0.25))
+        self.assertEqual(o["Analyse"]["version"], "2.1")
+        self.assertEqual(o["Markers2"]["summary"].split(",")[0], "2 Cue(s)")
+        c = cues.read(f)
+        self.assertEqual([x["name"] for x in c if x["kind"] == "cue"][:1], ["Intro"])        # spätere hinter dem Ende
+        self.assertIsNotNone(serato.overview_wave(dict(serato.blobs_of(f))["Serato Overview"]))
+        self.assertEqual(MP3File(p).get("TIT2").text, "x")                      # Felder unverändert lesbar
+
+    def test_m4a(self):
+        from id3tags import MP3File
+        from test_formats import make_m4a, itext, ifree
+        p = os.path.join(self.d, "a.m4a")
+        make_m4a(p, itext(b"\xa9nam", "y") + ifree("beatgrid", envelope("Serato BeatGrid", grid([], 0.5, 124.0)),
+                                                     mean="com.serato.dj")
+                 + ifree("markersv2", envelope("Serato Markers2", SERATO), mean="com.serato.dj")
+                 + ifree("beatgrid", "nicht serato", mean="com.apple.iTunes"))
+        f = MP3File(p)
+        o = serato.of_file(f)
+        self.assertEqual(o["BeatGrid"]["bpm"], 124.0)
+        self.assertIn("Markers2", o)
+        self.assertEqual(len(serato.blobs_of(f)), 2)                             # iTunes-Atom zählt nicht
+
+    def test_broken_values(self):
+        from id3tags import MP3File
+        from test_formats import make_flac
+        p = os.path.join(self.d, "b.flac")
+        make_flac(p, ["SERATO_BEATGRID=%%%kein base64%%%", "SERATO_MARKERS_V2=" + envelope("Serato Markers2", b"\x09")])
+        f = MP3File(p)
+        o = serato.of_file(f)                                                    # nie ein Absturz
+        self.assertIn("error", o.get("Markers2", {"error": 1}))
+        self.assertEqual(__import__("cues").read(f), [])
+
+
 if __name__ == "__main__":
     unittest.main()

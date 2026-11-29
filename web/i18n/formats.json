@@ -90,5 +90,17 @@
 "In mehreren Formaten": [
 "In several formats",
 "I mehrere Format"
+],
+"Serato-Daten in diesem Format – nur lesen, bleiben unverändert erhalten.": [
+"Serato data in this format – read-only, kept unchanged.",
+"Serato-Date i dem Format – nur läse, bliibed unveränderet erhalte."
+],
+"Serato: `----:com.serato.dj:…` wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten": [
+"Serato: `----:com.serato.dj:…` is read (cues, beatgrid, waveform) and kept unchanged",
+"Serato: `----:com.serato.dj:…` wird gläse (Cues, Beatgrid, Wälleform) und bliibt unveränderet erhalte"
+],
+"Serato: `SERATO_…` (Base64) wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten *": [
+"Serato: `SERATO_…` (Base64) is read (cues, beatgrid, waveform) and kept unchanged *",
+"Serato: `SERATO_…` (Base64) wird gläse (Cues, Beatgrid, Wälleform) und bliibt unveränderet erhalte *"
 ]
 }

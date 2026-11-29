@@ -113,6 +113,20 @@ Bewertung (POPM) und Serato-Anzeige in FLAC/M4A (eigenes Issue in 5.1.0).
 3. **Stufe 3:** #265 M4A.
 4. **Stufe 4:** #266 OGG/Opus, eventuell nur Lesen.
 
+## 5b. Serato-Daten in FLAC/OGG/M4A lesen (#473 Teil 1, 5.1.0)
+
+- FLAC/OGG: Vorbis-Kommentare `SERATO_MARKERS_V2`, `SERATO_BEATGRID`, `SERATO_OVERVIEW`, `SERATO_AUTOGAIN`,
+  `SERATO_ANALYSIS` …; M4A: freie Atome `----:com.serato.dj:markersv2`, `beatgrid`, `overview`, `autgain`,
+  `analysisVersion`. Wert = Base64 (mit Zeilenumbrüchen) einer Hülle wie beim GEOB-Feld: `application/octet-stream`
+  \0 Dateiname \0 Name „Serato …“ \0 Daten (Quelle: Projekte serato-tags/triseratops von Jan Holthuis). Fehlt die
+  Hülle, gilt der Name aus der Tabelle.
+- `serato.blobs_of(f)` liefert für alle Formate (Name, Daten); `serato.of_file`, `cues.read`, Player-Wellenform und
+  Beatgrid-Status nutzen es. Tagger › „Weitere Felder“ zeigt schreibgeschützte Zeilen `SERATO:<Name>`.
+- **Nur lesen:** die Felder bleiben byte-genau in der Datei (Vorbis/MP4-Schicht übernimmt sie unverändert).
+- **ZU PRÜFEN** mit echten Dateien aus Serato (Messreihe #446/#453): Hülle, Feldnamen, Base64-Eigenheiten (letztes
+  Byte laut triseratops zufällig).
+- Teil 2 (Bewertung POPM ↔ FLAC/M4A) erst nach der Messreihe.
+
 ## 5a. Gleicher Titel in mehreren Formaten (#450, 5.1.0)
 
 - **Erkennen** (`formatpairs.py`): verschiedene Formate und gleiche ISRC – ohne ISRC gleiche Künstler + Titel

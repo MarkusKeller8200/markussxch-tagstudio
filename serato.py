@@ -200,22 +200,83 @@ def decode(desc: str, data: bytes) -> dict | None:
     return out
 
 
-def of_file(f) -> dict:
-    """Alle Serato-Daten einer Datei: {"BeatGrid": {...}, "Autotags": {...}, …}."""
+# --------------------------------------------------------------------------- FLAC, OGG, M4A (#473)
+# Serato schreibt in FLAC/OGG Vorbis-Kommentare und in M4A freie Atome `----:com.serato.dj:<name>`. Der Wert ist
+# Base64 einer „Hülle“ wie beim GEOB-Feld (MIME `application/octet-stream`, Nullbyte, Dateiname, Nullbyte, Name
+# „Serato …“, Nullbyte, Daten). Fehlt die Hülle, gilt der Name aus der Tabelle. Nur lesen – die Felder bleiben in
+# der Datei byte-genau, wie sie sind. ZU PRÜFEN mit echten Dateien aus Serato (Messreihe #446/#453).
+VORBIS_NAMES = {"SERATO_ANALYSIS": "Serato Analysis", "SERATO_AUTOGAIN": "Serato Autotags",
+                "SERATO_AUTOTAGS": "Serato Autotags", "SERATO_BEATGRID": "Serato BeatGrid",
+                "SERATO_MARKERS": "Serato Markers_", "SERATO_MARKERS_V2": "Serato Markers2",
+                "SERATO_OVERVIEW": "Serato Overview", "SERATO_ANALYSIS_VER": "Serato Analysis",
+                "SERATO_MARKERS2": "Serato Markers2"}
+MP4_NAMES = {"analysisversion": "Serato Analysis", "autgain": "Serato Autotags", "beatgrid": "Serato BeatGrid",
+             "markers": "Serato Markers_", "markersv2": "Serato Markers2", "overview": "Serato Overview"}
+ENVELOPE_MIME = b"application/octet-stream\x00"
+
+
+def unenvelope(value, fallback: str) -> tuple[str, bytes] | None:
+    """Base64-Wert eines Serato-Felds aus FLAC/OGG/M4A → (Name, Daten wie im GEOB)."""
+    import cues
+    raw = value.encode("latin-1", "ignore") if isinstance(value, str) else bytes(value or b"")
+    dec = cues._b64(raw.split(b"\x00", 1)[0])
+    if not dec:
+        return None
+    if dec.startswith(ENVELOPE_MIME):
+        rest = dec[len(ENVELOPE_MIME):]
+        i = rest.find(b"\x00")                                  # Dateiname (meist leer)
+        j = rest.find(b"\x00", i + 1) if i >= 0 else -1          # Name „Serato …“
+        if i < 0 or j < 0:
+            return None
+        name = rest[i + 1:j].decode("latin-1", "replace").strip() or fallback
+        return name, rest[j + 1:]
+    return fallback, dec
+
+
+def blobs_of(f) -> list[tuple[str, bytes]]:
+    """Alle Serato-Daten einer Datei als (Name, Daten) – MP3/WAV/AIFF aus GEOB, FLAC/OGG/M4A aus den eigenen Feldern."""
     import blobs
-    out = {}
+    out = []
     for it in f.items.values():
         if it.fid == "GEOB" and it.payload is not None and (it.desc or "").startswith("Serato"):
             try:
                 g = blobs.split(it)
             except (ValueError, IndexError):
                 continue
-            d = decode(g.get("desc") or it.desc, g["data"])
-            if d is not None:
-                if d["name"] == "BeatGrid" and "BeatGrid" in out:       # klassisches BeatGrid vor Tempo Map
-                    if d.get("tempo_map") or not out["BeatGrid"].get("tempo_map"):
-                        out["TempoMap"] = d
-                        continue
-                    out["TempoMap"] = out["BeatGrid"]
-                out[d["name"]] = d
+            out.append(((g.get("desc") or it.desc or "").strip(), g["data"]))
+    for ent in getattr(f, "_native", None) or []:
+        try:
+            if isinstance(ent, dict):                                         # MP4-Atom
+                if ent.get("atom") != b"----" or str(ent.get("mean") or "") != "com.serato.dj":
+                    continue
+                fb = MP4_NAMES.get(str(ent.get("name") or "").lower())
+                vals = [v for _t, v in ent.get("values") or []]
+                if fb is None or not vals:
+                    continue
+                got = unenvelope(vals[0], fb)
+            else:                                                             # Vorbis-Kommentar
+                name, value = ent
+                fb = VORBIS_NAMES.get(str(name).upper())
+                if fb is None:
+                    continue
+                got = unenvelope(value, fb)
+        except (ValueError, TypeError, IndexError):
+            continue
+        if got:
+            out.append(got)
+    return out
+
+
+def of_file(f) -> dict:
+    """Alle Serato-Daten einer Datei: {"BeatGrid": {...}, "Autotags": {...}, …} – auch FLAC/OGG/M4A (#473)."""
+    out = {}
+    for desc, data in blobs_of(f):
+        d = decode(desc, data)
+        if d is not None:
+            if d["name"] == "BeatGrid" and "BeatGrid" in out:       # klassisches BeatGrid vor Tempo Map
+                if d.get("tempo_map") or not out["BeatGrid"].get("tempo_map"):
+                    out["TempoMap"] = d
+                    continue
+                out["TempoMap"] = out["BeatGrid"]
+            out[d["name"]] = d
     return out

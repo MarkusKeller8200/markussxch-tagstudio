@@ -104,6 +104,14 @@ def read(f) -> list[dict]:
     import blobs
     duration = float(getattr(f, "duration", 0) or 0)
     found = []
+    import serato
+    if getattr(f, "_native", None):                    # #473: Serato-Cues aus FLAC/OGG/M4A
+        for desc, data in serato.blobs_of(f):
+            if desc == "Serato Markers2":
+                try:
+                    found += serato_markers2(data)
+                except (ValueError, IndexError, struct.error):
+                    pass
     for it in f.items.values():
         try:
             if it.fid == "GEOB" and it.payload is not None:

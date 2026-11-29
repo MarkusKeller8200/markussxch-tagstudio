@@ -2483,6 +2483,16 @@ class Session(SnapshotMixin, PlayerMixin, DjSetMixin, HelpMixin, PrepareMixin, D
                                "blob": blobs.is_blob(it),
                                "xml": None if xml is None else ("edit" if xml[1] else "view"),
                                "mod": f.field_modified(k), "edit": core.edit_text(it) if it.kind != "picture" and xml is None else ""})
+            if getattr(f, "_native", None):                 # #473: Serato aus FLAC/OGG/M4A – nur lesen, eigene Felder
+                for desc, data in serato.blobs_of(f):
+                    dec = serato.decode(desc, data)
+                    if dec is None:
+                        continue
+                    fields.append({"key": "SERATO:" + desc[7:], "label": desc, "name": desc,
+                                   "help": "Serato-Daten in diesem Format – nur lesen, bleiben unverändert erhalten.",
+                                   "text": "Serato " + dec["name"] + ": " + (dec.get("error") or dec["summary"]),
+                                   "src": self._src("GEOB:" + desc, f), "ver": "", "official": False, "editable": False, "multiline": False,
+                                   "blob": False, "xml": None, "mod": False, "edit": "", "readonly": True})
             out["fields"] = fields
         return out
 

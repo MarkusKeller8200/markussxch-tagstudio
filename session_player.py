@@ -353,12 +353,11 @@ class PlayerMixin:
                     except (OSError, ValueError):
                         pass
         if not out.get("wave"):                                              # #220: Serato-Übersicht statt nichts
-            it = f.get("GEOB:Serato Overview")
-            if it is not None and getattr(it, "payload", None):
-                import blobs
-                import serato
+            import serato
+            ov = next((d for n, d in serato.blobs_of(f) if n == "Serato Overview"), None)   # #473: auch FLAC/M4A
+            if ov is not None:
                 try:
-                    out["wave"] = serato.overview_wave(blobs.split(it)["data"])
+                    out["wave"] = serato.overview_wave(ov)
                 except (ValueError, IndexError, KeyError):
                     out["wave"] = None
         if (out.get("grid") or {}).get("exact"):                              # #223: Serato mit eigener Analyse vergleichen

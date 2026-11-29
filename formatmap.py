@@ -27,7 +27,7 @@ MP4 = {
     "TSOT": ("y", "`sonm`"), "TSOP": ("y", "`soar`"), "TSOA": ("y", "`soal`"), "TSO2": ("y", "`soaa`"),
     "TSOC": ("y", "`soco`"), "TCMP": ("y", "`cpil`"), "MVNM": ("y", "`©mvn`"), "MVIN": ("y", "`©mvi` + `©mvc`"),
     "TOPE": ("p", "freies Feld über TXXX"), "TOAL": ("p", "freies Feld über TXXX"), "TXXX": ("y", "`----:com.apple.iTunes:<NAME>`"),
-    "UFID": ("n", "noch nicht"), "GEOB": ("p", "Serato: `----:com.serato.dj:…` bleibt unverändert erhalten"),
+    "UFID": ("n", "noch nicht"), "GEOB": ("p", "Serato: `----:com.serato.dj:…` wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten"),
     "CHAP": ("n", "noch nicht (eigene Kapitel-Spur)"), "CTOC": ("n", "noch nicht (eigene Kapitel-Spur)"),
 }
 
@@ -48,7 +48,7 @@ VORBIS = {
     "TCMP": ("y", "`COMPILATION`"), "MVNM": ("y", "`MOVEMENTNAME`"), "MVIN": ("y", "`MOVEMENTNUMBER`"),
     "TOPE": ("y", "`ORIGINALARTIST`"), "TOAL": ("y", "`ORIGINALALBUM`"), "TXXX": ("y", "`<NAME>`"),
     "UFID": ("n", "noch nicht"),
-    "GEOB": ("p", "Serato: `SERATO_…` (Base64) bleibt unverändert erhalten *"),
+    "GEOB": ("p", "Serato: `SERATO_…` (Base64) wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten *"),
 }
 
 # Unterschiede FLAC ↔ OGG Vorbis (in der Tabelle mit * markiert)

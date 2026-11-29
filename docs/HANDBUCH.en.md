@@ -260,6 +260,10 @@ name each field is stored in each format.
   plug-in cannot handle the format (e.g. Stems: MP3 only) are skipped for these tracks (“skipped – plugin cannot handle
   WAV”). Purchases, cart and playlist matching find the files in the library. Without a selection everything stays as
   before (MP3 only). Snapshots still work with MP3 only.
+- **Serato data in FLAC and M4A (#473, 5.1.0):** if Serato has analysed a FLAC or M4A file, the player shows its
+  cues, loops, beatgrid and waveform as for MP3, the “Beatgrid” column evaluates them, and “More fields” shows a summary
+  (“Serato BeatGrid: …”). The Serato fields are only read and stay unchanged. The rating in FLAC/M4A follows after the
+  measurement series.
 - **Same track in several formats (#450, 5.1.0):** if a track exists e.g. as MP3 and as WAV (same ISRC, or same artist,
   title and length), the tagger shows “+WAV” or “+MP3” next to the file name. Right-click › **Show only tracks in
   several formats** filters the list (“several” / “one”); right-click › **Copy tags to other version → WAV: …** copies

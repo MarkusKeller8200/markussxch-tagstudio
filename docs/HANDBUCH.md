@@ -265,6 +265,10 @@ in welchem Format unter welchem Namen steht, zeigt **Hilfe › ID3-Felder**.
   gelesen werden. Plugin-Schritte, deren Plugin das Format nicht kann (z. B. Stems nur MP3), werden für diese Titel
   übersprungen („übersprungen – Plugin kann WAV nicht“). Einkäufe, Warenkorb und der Abgleich von Playlists finden
   die Dateien in der Bibliothek. Ohne Auswahl bleibt alles wie bisher (nur MP3). Snapshots arbeiten weiterhin nur mit MP3.
+- **Serato-Daten in FLAC und M4A (#473, 5.1.0):** Hat Serato eine FLAC- oder M4A-Datei analysiert, zeigt der Player
+  deren Cues, Loops, Beatgrid und Wellenform wie bei MP3, die Spalte „Beatgrid“ wertet sie aus, und bei „Weitere
+  Felder“ steht eine Kurzfassung („Serato BeatGrid: …“). Die Serato-Felder werden nur gelesen und bleiben unverändert.
+  Die Bewertung in FLAC/M4A folgt nach der Messreihe.
 - **Gleicher Titel in mehreren Formaten (#450, 5.1.0):** Liegt ein Titel z. B. als MP3 und als WAV vor (gleiche ISRC
   bzw. gleiche Künstler, Titel und Länge), zeigt der Tagger beim Dateinamen „+WAV“ bzw. „+MP3“. Rechtsklick ›
   **Nur Titel in mehreren Formaten zeigen** filtert die Liste („mehrfach“ / „einfach“); Rechtsklick › **Tags auf andere

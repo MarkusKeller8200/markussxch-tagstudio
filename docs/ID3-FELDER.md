@@ -52,7 +52,7 @@ im jeweiligen Format (so liest und schreibt TagStudioSX es; Namen mit Testdateie
 | `EQU2` | – | nur 2.4 | Equalizer | ✔ | ✔ | ✔ | ✖ | ◐ ID3v2 davor, nur lesen | ✖ | lesbar | – | – |
 | `EQUA` | EQU | nur 2.3 | Equalizer | ✔ | ✔ | ✔ | ✖ | ◐ ID3v2 davor, nur lesen | ✖ | lesbar | – | – |
 | `ETCO` | ETC | 2.3 + 2.4 | Ereignis-Zeitpunkte | ✔ | ✔ | ✔ | ✖ | ◐ ID3v2 davor, nur lesen | ✖ | lesbar | – | – |
-| `GEOB` | GEO | 2.3 + 2.4 | Eingebettete Daten | ✔ | ✔ | ✔ | ◐ Serato: `----:com.serato.dj:…` bleibt unverändert erhalten | ◐ ID3v2 davor, nur lesen | ◐ Serato: `SERATO_…` (Base64) bleibt unverändert erhalten * | lesbar | Binärfeld-Editor | – |
+| `GEOB` | GEO | 2.3 + 2.4 | Eingebettete Daten | ✔ | ✔ | ✔ | ◐ Serato: `----:com.serato.dj:…` wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten | ◐ ID3v2 davor, nur lesen | ◐ Serato: `SERATO_…` (Base64) wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten * | lesbar | Binärfeld-Editor | – |
 | `GRID` | – | 2.3 + 2.4 | Gruppen-ID | ✔ | ✔ | ✔ | ✖ | ◐ ID3v2 davor, nur lesen | ✖ | lesbar | – | – |
 | `GRP1` | GP1 | inoffiziell | Gruppierung (iTunes) | ✔ | ✔ | ✔ | ✔ `©grp` | ◐ ID3v2 davor, nur lesen | ✔ `GROUPING` | Text | Text | GROUPING |
 | `IPLS` | IPL | nur 2.3 | Beteiligte Personen | ✔ | ✔ | ✔ | ✖ | ◐ ID3v2 davor, nur lesen | ✖ | Text | Text | – |

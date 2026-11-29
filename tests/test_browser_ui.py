@@ -4020,6 +4020,29 @@ class UiTest(unittest.TestCase):
         self.assertEqual(pg.locator("#modal .bf-ov rect").count(), 240)
         pg.click("#mBtns button >> nth=0")
 
+    def test_serato_flac(self):
+        """#473: Serato-Daten in FLAC – Kurzfassung bei „Weitere Felder“ (nur lesen), Cues und Beatgrid im Player."""
+        sys.path.insert(0, HERE)
+        from test_formats import make_flac
+        from test_serato import grid, envelope
+        from test_cues_wave import SERATO
+        p = os.path.join(self.lib, "04 Serato.flac")
+        make_flac(p, ["TITLE=Serato Flac", "SERATO_BEATGRID=" + envelope("Serato BeatGrid", grid([], 0.25, 126.0)),
+                      "SERATO_MARKERS_V2=" + envelope("Serato Markers2", SERATO)])
+        pg = self.pg
+        pg.evaluate("call('set_tag_formats', ['flac'])")
+        pg.click('.nav[data-module="tagger"]')
+        pg.fill("#tgPath", self.lib)
+        pg.click("#tgLoad")
+        pg.wait_for_function("TG.loaded && TG.rows.length === 4")
+        i = pg.evaluate("TG.rows.find(r => r.name.endsWith('.flac')).i")
+        pg.click(f'.tg-row[data-i="{i}"] .nm')
+        pg.wait_for_selector('.tg-f[data-key="SERATO:BeatGrid"]')
+        self.assertIn("126.0 BPM", pg.inner_text('.tg-f[data-key="SERATO:BeatGrid"]'))
+        ex = pg.evaluate(f"call('media_url', 'tag', {i})")
+        self.assertEqual(ex["grid"]["bpm"], 126.0)
+        self.assertEqual(ex["cues"][0]["name"], "Intro")
+
     def test_beatgrid_sync(self):
         """#76: Beatgrid-Rechnung, Rasterlinien, Player B synchron zu Player A (Tempo und Takt)."""
         pg = self.pg
