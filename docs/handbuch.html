@@ -368,6 +368,14 @@ in welchem Format unter welchem Namen steht, zeigt <strong>Hilfe › ID3-Felder<
   gelesen werden. Plugin-Schritte, deren Plugin das Format nicht kann (z. B. Stems nur MP3), werden für diese Titel
   übersprungen („übersprungen – Plugin kann WAV nicht“). Einkäufe, Warenkorb und der Abgleich von Playlists finden
   die Dateien in der Bibliothek. Ohne Auswahl bleibt alles wie bisher (nur MP3). Snapshots arbeiten weiterhin nur mit MP3.</li>
+<li><strong>Gleicher Titel in mehreren Formaten (#450, 5.1.0):</strong> Liegt ein Titel z. B. als MP3 und als WAV vor (gleiche ISRC
+  bzw. gleiche Künstler, Titel und Länge), zeigt der Tagger beim Dateinamen „+WAV“ bzw. „+MP3“. Rechtsklick ›
+  <strong>Nur Titel in mehreren Formaten zeigen</strong> filtert die Liste („mehrfach“ / „einfach“); Rechtsklick › <strong>Tags auf andere
+  Fassung übertragen → WAV: …</strong> kopiert die Felder mit Vorschau (Häkchen je Feld). Im Ziel wird nichts gelöscht, das
+  Audio bleibt unverändert, gespeichert wird erst mit „Speichern“. Nie übertragen werden Felder, die zur Datei bzw. zum
+  Audio gehören (Serato-Analysen, Wellenform, Beatgrid, Lautheit, „In Bibliothek aufgenommen“); Felder, die das
+  Ziel-Format nicht kennt (z. B. Bewertung in FLAC), zeigt die Vorschau als „geht verloren“. Im <strong>Vergleich</strong> (Modus
+  „Dateiname“) werden <code>Titel.mp3</code> und <code>Titel.wav</code> als Paar gezeigt.</li>
 </ul>
 <h3 id="vorbereiten-und-entdecken">Vorbereiten und Entdecken</h3>
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="img/prep-dark.png"><img alt="Vorbereiten: Stufen vom Eingang bis in die Bibliothek" src="img/prep-light.png"></picture></p>
