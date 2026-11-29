@@ -25,7 +25,13 @@ ersten Übergabe vom 2026-10-10), Konzepte in `docs/KONZEPT-*.md`. Bei jeder Üb
   - #473 Teil 1 (ac47bbf, Auftrag User 18:57 „weiterarbeiten“): Serato aus FLAC/OGG/M4A lesen – `serato.blobs_of`
     (Base64-Hülle, Namen `VORBIS_NAMES`/`MP4_NAMES`), genutzt von `of_file`, `cues.read`, Player-Wellenform; Tagger-Zeilen
     `SERATO:<Name>` (nur lesen). KONZEPT-FORMATE §5b. Label bleibt `_2 in Arbeit` (Teil 2 Bewertung offen).
-- **Offen:** #473 Teil 2 (Bewertung) erst nach Messreihe; #471 Häkchen; GitHub-Settings (Beschreibung, Vorschaubild)
+  - #397 (1089f15, Auftrag User 19:14 „ja“, in #36 aufgenommen): unsichere Online-Treffer der Seite Mixe mit zweitem
+    Ausschnitt nachprüfen – `mixresult.needs_verify/plan_verify/apply_verify/pick_alt`, Session `mix_verify_plan`,
+    `start_mix_verify`, `mix_verify_pick` (in `_PASS`). KONZEPT-MIXSCAN §12a. `_3 Beta-Test`.
+  - #471 geschlossen (Stände übernommen); #476 = automatischer Kontrolllauf nach dem Push, geschlossen. **Lehre:**
+    Stände übernehmen, *bevor* das Monats-Issue geschlossen wird (sonst legt der Push-Lauf ein neues an). #470 Spam,
+    geschlossen und gesperrt.
+- **Offen:** #473 Teil 2 (Bewertung) erst nach Messreihe; GitHub-Settings (Beschreibung, Vorschaubild)
   beim User; #474 (Webseite, aus anderer Sitzung) im Beta-Test.
 - **Beim Release 5.1.0:** `formatpairs` in `packaging/build.py › HIDDEN`. Keine Plugin-Änderung bisher.
 - Tests: 939 Unit-Tests; neue Oberflächentests `test_prepare_wav_aiff`, `test_tagger_format_versions`.
