@@ -5,22 +5,22 @@
    "date": "2026-11-08",
    "beta": false,
    "url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/tag/v4.16.0",
-   "win": 8,
-   "mac": 2,
-   "plugins": 15,
-   "total": 10,
+   "win": 14,
+   "mac": 8,
+   "plugins": 22,
+   "total": 22,
    "files": [
     {
      "name": "TagStudio-4.16.0-macOS-Apple-Chip.dmg",
-     "count": 2
+     "count": 8
     },
     {
      "name": "TagStudio-4.16.0-Windows-Setup.exe",
-     "count": 8
+     "count": 14
     }
    ],
-   "cum_installers": 122,
-   "cum_plugins": 192
+   "cum_installers": 134,
+   "cum_plugins": 199
   },
   {
    "tag": "v4.15.0",
@@ -618,10 +618,10 @@
   }
  ],
  "total": {
-  "win": 74,
-  "mac": 48,
-  "plugins": 192,
-  "installers": 122
+  "win": 80,
+  "mac": 54,
+  "plugins": 199,
+  "installers": 134
  },
  "history": {
   "days": [
@@ -825,15 +825,15 @@
    },
    {
     "day": "2026-11-29",
-    "win": 3,
-    "mac": 0,
-    "total": 3
+    "win": 9,
+    "mac": 6,
+    "total": 15
    }
   ],
-  "last7": 5,
-  "last30": 30,
+  "last7": 17,
+  "last30": 42,
   "since": "2026-10-26"
  },
- "updated": "2026-11-29 09:15 UTC",
+ "updated": "2026-11-29 16:07 UTC",
  "releases_url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases"
 }

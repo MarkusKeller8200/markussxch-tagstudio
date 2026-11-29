@@ -4,8 +4,8 @@
 <link rel="icon" href="img/icon.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TagStudio – Downloads</title>
-<meta name="description" content="Wie oft MarKusSXCH TagStudio heruntergeladen wurde – je Version, Windows und macOS, mit Verlauf je Tag.">
+<title>TagStudioSX – Downloads</title>
+<meta name="description" content="Wie oft TagStudioSX heruntergeladen wurde – je Version, Windows und macOS, mit Verlauf je Tag.">
 <!-- #371: Statistik-Seite (GitHub Pages, Zweig „stats“, Ordner /docs). Daten: summary.json, vom Workflow
      „Download-Statistik“ geschrieben. Keine externen Skripte, keine Cookies. -->
 <style>
@@ -46,10 +46,10 @@
 </style>
 </head>
 <body>
-<header class="top" style="position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:var(--bg)"><div style="max-width:960px;margin:0 auto;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="index.html" style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--fg)"><img src="img/icon.png" alt="" style="width:26px;height:26px;border-radius:7px">MarKusSXCH TagStudio</a><span style="margin-left:auto;display:flex;gap:16px"><a href="index.html">Start</a><a href="handbuch.html">Handbuch</a></span></div></header>
+<header class="top" style="position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:var(--bg)"><div style="max-width:960px;margin:0 auto;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><a href="index.html" style="display:flex;align-items:center;gap:8px;font-weight:700;color:var(--fg)"><img src="img/icon.png" alt="" style="width:26px;height:26px;border-radius:7px">TagStudioSX</a><span style="margin-left:auto;display:flex;gap:16px"><a href="index.html">Start</a><a href="handbuch.html">Handbuch</a></span></div></header>
 <main>
   <header>
-    <h1>MarKusSXCH TagStudio – Downloads</h1>
+    <h1>TagStudioSX – Downloads</h1>
     <p>Wie oft die Installationsdateien heruntergeladen wurden – je Version, Windows und macOS.</p>
     <a class="cta" id="dl" href="https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/latest">⬇ Neueste Version laden</a>
   </header>
@@ -64,7 +64,7 @@
     <div class="scroll"><table><thead><tr><th>Version</th><th>Datum</th><th class="r">Windows</th><th class="r">macOS</th><th class="r">Installer</th><th class="r" title="Laufende Summe über die Versionen">Installer total</th><th class="r">Plugins</th><th class="r" title="Laufende Summe über die Versionen">Plugins total</th></tr></thead>
       <tbody id="rows"></tbody></table></div>
   </section>
-  <footer id="foot">Zahlen von GitHub (Release-Seite und Update in TagStudio), täglich gesammelt.</footer>
+  <footer id="foot">Zahlen von GitHub (Release-Seite und Update in TagStudioSX), täglich gesammelt.</footer>
 </main>
 <script>
 (async () => {
@@ -86,7 +86,7 @@
   }
   document.getElementById("rows").innerHTML = s.rows.map((r) => `<tr><td><a href="${esc(r.url)}">${esc(r.tag)}</a>${r.beta ? '<span class="tag">Beta</span>' : ""}</td>
     <td>${esc(r.date)}</td><td class="r">${n(r.win)}</td><td class="r">${n(r.mac)}</td><td class="r"><b>${n(r.total)}</b></td><td class="r">${n(r.cum_installers)}</td><td class="r muted">${n(r.plugins)}</td><td class="r muted">${n(r.cum_plugins)}</td></tr>`).join("");
-  document.getElementById("foot").textContent = `Zahlen von GitHub (Release-Seite und Update in TagStudio), täglich gesammelt · Stand ${s.updated || "?"}`
+  document.getElementById("foot").textContent = `Zahlen von GitHub (Release-Seite und Update in TagStudioSX), täglich gesammelt · Stand ${s.updated || "?"}`
     + (h.since ? ` · Verlauf seit ${h.since}` : "");
 })();
 </script>

@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TagStudio – Manual</title><meta name="description" content="Manual for MarKusSXCH TagStudio: all features, settings and shortcuts.">
-<meta property="og:title" content="TagStudio – Manual"><meta property="og:description" content="Manual for MarKusSXCH TagStudio: all features, settings and shortcuts.">
+<title>TagStudioSX – Manual</title><meta name="description" content="Manual for TagStudioSX: all features, settings and shortcuts.">
+<meta property="og:title" content="TagStudioSX – Manual"><meta property="og:description" content="Manual for TagStudioSX: all features, settings and shortcuts.">
 <meta property="og:image" content="https://markuskeller8200.github.io/markussxch-tagstudio/img/social-preview.png"><meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image"><link rel="icon" href="img/icon.png">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--muted:#5f6b7a;--line:#e2e6ea;--acc:#1d76db;--acc2:#7a3fd1;--code:#eef1f5;--hl:#fff2a8}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--fg:#e8ecf1;--muted:#97a3b3;--line:#262c35;--acc:#5eaaff;--acc2:#c9a2ff;--code:#1f252d;--hl:#5a4a00}}
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1b1f24;--muted:#5f6b7a;--line:#e2e6ea;--acc:#00699E;--acc2:#7952B3;--bv:#7952B3;--bo:#FF8A00;--bb:#007EBB;--bn:#222222;--code:#eef1f5;--hl:#fff2a8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--card:#171b21;--fg:#e8ecf1;--muted:#97a3b3;--line:#262c35;--acc:#32B8F2;--acc2:#B59AFF;--bv:#B59AFF;--bo:#FF8A00;--bb:#32B8F2;--bn:#F2F5F8;--code:#1f252d;--hl:#5a4a00}}
 *{box-sizing:border-box}html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,Aptos,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+/* Wortmarke TagStudioSX (CI-Manual MarKusSXCH v1.0, #467) */
+.wm{font-weight:700;color:var(--bn);white-space:nowrap}.wm .v{color:var(--bv)}.wm .o{color:var(--bo)}.wm .b{color:var(--bb)}
+.sig{color:var(--muted);font-size:.95rem}.sig b{color:var(--fg)}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
 header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
@@ -67,9 +70,9 @@ article{overflow-wrap:anywhere}.doc>*{min-width:0}article pre{white-space:pre-wr
 @media (max-width:860px){.doc{grid-template-columns:1fr}.toc{position:static;max-height:none}.toc ul{display:none}.toc.open ul{display:block}
   .toc-btn{display:inline-block;margin-bottom:8px}article{padding:4px 16px 20px}}
 </style></head><body>
-<header class="top"><div class="in"><a class="brand" href="index.html"><img src="img/icon.png" alt="">MarKusSXCH TagStudio</a>
+<header class="top"><div class="in"><a class="brand" href="index.html"><img src="img/icon.png" alt=""><span class="wm" role="img" aria-label="TagStudioSX"><span aria-hidden="true"><span class="v">T</span>ag<span class="o">S</span>tudio<span class="b">SX</span></span></span></a>
 <nav><a href="index.html">Start</a><a href="manual.html" class="on">Manual</a><a href="statistik.html">Statistics</a><a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/latest">Download</a><a href="https://github.com/MarkusKeller8200/markussxch-tagstudio">GitHub</a><a href="handbuch.html" hreflang="de">DE</a></nav></div></header>
-<main><div class="doc"><aside class="toc" id="toc"><button class="btn alt toc-btn" onclick="this.parentNode.classList.toggle('open')">Contents</button><input id="q" type="search" placeholder="Search the manual …" aria-label="Search"><p class="hit" id="hit"></p><ul><li><a href="#features-at-a-glance">Features at a glance</a></li><li><a href="#starting-the-program">Starting the program</a></li><li><a href="#installation">Installation</a><ul><li><a href="#with-the-installer-recommended-no-python-needed">With the installer (recommended, no Python needed)</a></li><li><a href="#from-the-source-code-for-development-and-the-update-button">From the source code (for development and the update button)</a></li></ul></li><li><a href="#usage">Usage</a><ul><li><a href="#tagger">Tagger</a></li><li><a href="#prepare-and-discover">Prepare and discover</a></li><li><a href="#ideas">Ideas</a></li><li><a href="#cart">Cart</a></li><li><a href="#dj-set">DJ set</a></li><li><a href="#playlists">Playlists</a></li><li><a href="#mixes">Mixes</a></li><li><a href="#purchases">Purchases</a></li><li><a href="#tag-fixer">Tag fixer</a></li><li><a href="#compare">Compare</a></li><li><a href="#preview-player-and-external-players">Preview player and external players</a></li><li><a href="#snapshots-change-journal">Snapshots &amp; change journal</a></li><li><a href="#backups">Backups</a></li><li><a href="#plugins">Plugins</a></li><li><a href="#update-layout-keyboard">Update, layout, keyboard</a></li></ul></li><li><a href="#settings-and-data-storage">Settings and data storage</a></li><li><a href="#technical-details">Technical details</a></li><li><a href="#files">Files</a></li><li><a href="#development">Development</a></li><li><a href="#versions-releases">Versions &amp; releases</a></li><li><a href="#reporting-bugs-ideas-security">Reporting bugs, ideas, security</a></li><li><a href="#classic-interface-frozen">Classic interface (frozen)</a></li><li><a href="#licence">Licence</a></li></ul></aside><article><h1 id="markussxch-tagstudio-manual">MarKusSXCH TagStudio – Manual</h1>
+<main><div class="doc"><aside class="toc" id="toc"><button class="btn alt toc-btn" onclick="this.parentNode.classList.toggle('open')">Contents</button><input id="q" type="search" placeholder="Search the manual …" aria-label="Search"><p class="hit" id="hit"></p><ul><li><a href="#features-at-a-glance">Features at a glance</a></li><li><a href="#starting-the-program">Starting the program</a></li><li><a href="#installation">Installation</a><ul><li><a href="#with-the-installer-recommended-no-python-needed">With the installer (recommended, no Python needed)</a></li><li><a href="#from-the-source-code-for-development-and-the-update-button">From the source code (for development and the update button)</a></li></ul></li><li><a href="#usage">Usage</a><ul><li><a href="#tagger">Tagger</a></li><li><a href="#prepare-and-discover">Prepare and discover</a></li><li><a href="#ideas">Ideas</a></li><li><a href="#cart">Cart</a></li><li><a href="#dj-set">DJ set</a></li><li><a href="#playlists">Playlists</a></li><li><a href="#mixes">Mixes</a></li><li><a href="#purchases">Purchases</a></li><li><a href="#tag-fixer">Tag fixer</a></li><li><a href="#compare">Compare</a></li><li><a href="#preview-player-and-external-players">Preview player and external players</a></li><li><a href="#snapshots-change-journal">Snapshots &amp; change journal</a></li><li><a href="#backups">Backups</a></li><li><a href="#plugins">Plugins</a></li><li><a href="#update-layout-keyboard">Update, layout, keyboard</a></li></ul></li><li><a href="#settings-and-data-storage">Settings and data storage</a></li><li><a href="#technical-details">Technical details</a></li><li><a href="#files">Files</a></li><li><a href="#development">Development</a></li><li><a href="#versions-releases">Versions &amp; releases</a><ul><li><a href="#new-name-from-500-tagstudiosx">New name from 5.0.0: TagStudioSX</a></li></ul></li><li><a href="#reporting-bugs-ideas-security">Reporting bugs, ideas, security</a></li><li><a href="#classic-interface-frozen">Classic interface (frozen)</a></li><li><a href="#licence">Licence</a></li></ul></aside><article><h1 id="tagstudiosx-manual">TagStudioSX – Manual</h1>
 <p><em>English version – <a href="handbuch.html">Deutsch</a> is the source and may be more up to date.</em></p>
 <p>The complete guide to all features. Overview, pictures and download: <a href="index.html">start page</a>
 Pictures with made-up example tracks (German interface).</p>
@@ -137,7 +140,7 @@ automatically.</p>
 <tbody>
 <tr>
 <td>Installed</td>
-<td><strong>TagStudio</strong> in the Start menu or under Applications</td>
+<td><strong>TagStudioSX</strong> in the Start menu or under Applications</td>
 </tr>
 <tr>
 <td>Source code Windows</td>
@@ -159,11 +162,11 @@ automatically.</p>
 <h3 id="with-the-installer-recommended-no-python-needed">With the installer (recommended, no Python needed)</h3>
 <p>Download the latest version under <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/releases">Releases</a>:</p>
 <ul>
-<li><strong>Windows:</strong> run <code>TagStudio-&lt;version&gt;-Windows-Setup.exe</code>. Installs without administrator rights to
+<li><strong>Windows:</strong> run <code>TagStudioSX-&lt;version&gt;-Windows-Setup.exe</code>. Installs without administrator rights to
   <code>%LOCALAPPDATA%\Programs\TagStudio</code>, with a Start menu entry, optional desktop icon and uninstall via
   “Apps &amp; features”. The installer is not signed – if “Windows protected your PC” appears:
   <strong>More info → Run anyway</strong>.</li>
-<li><strong>macOS (Apple chip):</strong> open <code>TagStudio-&lt;version&gt;-macOS-Apple-Chip.dmg</code>, drag <strong>TagStudio</strong> to <strong>Applications</strong>.
+<li><strong>macOS (Apple chip):</strong> open <code>TagStudioSX-&lt;version&gt;-macOS-Apple-Chip.dmg</code>, drag <strong>TagStudioSX</strong> to <strong>Applications</strong>.
   From 4.13.0 the app is signed with “Developer ID” and notarised by Apple – it starts without asking. Older versions:
   close the message on first start, then <strong>System Settings → Privacy &amp; Security → “Open Anyway”</strong> (details in
   “Zuerst lesen.txt” in the disk image).</li>
@@ -171,7 +174,7 @@ automatically.</p>
 <p><strong>Verify the download (#406, #407):</strong> from 4.14.0 the release notes show the <strong>SHA-256</strong> checksum and a link to the
 <strong>VirusTotal</strong> report for each installer; <code>SHA256SUMS.txt</code> lists the checksums of all release files. Compare before
 running: Windows (PowerShell) <code>Get-FileHash .\TagStudio-&lt;version&gt;-Windows-Setup.exe -Algorithm SHA256</code>, macOS (Terminal)
-<code>shasum -a 256 TagStudio-&lt;version&gt;-macOS-Apple-Chip.dmg</code> – the value shown must match exactly. Only then choose “Run
+<code>shasum -a 256 TagStudioSX-&lt;version&gt;-macOS-Apple-Chip.dmg</code> – the value shown must match exactly. Only then choose “Run
 anyway” at the Windows warning. The one-click update checks the checksum itself.</p>
 <p>The installed app contains the new interface including plugins (stems sets up its own environment the first time it
 is installed). <strong>Updates:</strong> the “Check for update” button opens the releases page; download the new version and
@@ -202,7 +205,7 @@ too).</p>
 <h3 id="tagger">Tagger</h3>
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="img/tagger-dark.png"><img alt="Tagger: list, cover and editor" src="img/tagger-light.png"></picture></p>
 <ul>
-<li><strong>Back quickly:</strong> a folder that was already read appears immediately from the list cache; TagStudio then checks
+<li><strong>Back quickly:</strong> a folder that was already read appears immediately from the list cache; TagStudioSX then checks
   every track in the background via a hash of its tags and re-reads what has changed (progress in the status line).
   On app start the tagger shows the <strong>last displayed list immediately</strong> (view only, note “being checked in the
   background …”) and replaces it once reading is done – changes are reported in the status line.</li>
@@ -322,18 +325,18 @@ name each field is stored in each format.</p>
 <li><strong>WAV and AIFF</strong> carry a complete ID3 tag in a separate <strong>ID3 chunk</strong> – the same fields as MP3 (text, custom fields,
   cover, rating, lyrics, Serato data).</li>
 <li><strong>FLAC</strong> and <strong>OGG/Opus</strong> use Vorbis comments (<code>TITLE</code>, <code>ARTIST</code>, <code>INITIALKEY</code> …), <strong>M4A</strong> uses iTunes atoms (<code>©nam</code>,
-  <code>trkn</code>, <code>----:com.apple.iTunes:…</code>). TagStudio translates them into its fields; unchanged fields keep their names and
+  <code>trkn</code>, <code>----:com.apple.iTunes:…</code>). TagStudioSX translates them into its fields; unchanged fields keep their names and
   order, unknown fields and Serato data stay unchanged. Fields the format does not have (e.g. rating, binary fields,
   links) are <strong>not written and reported</strong> when saving. In M4A, BPM is whole numbers only. FLAC uses the padding in the
   file (then only the tag area is written); for M4A the references to the audio data are updated. In both cases
-  TagStudio checks before replacing that the audio stays byte-identical. OGG/Opus is read only for now.</li>
+  TagStudioSX checks before replacing that the audio stays byte-identical. OGG/Opus is read only for now.</li>
 <li>
 <p><strong>Raw AAC (.aac, #455)</strong> has no tag system of its own and is <strong>read only</strong> (ID3v2 in front or ID3v1 at the end, if
   present). To keep tags, save the file as M4A: Convert › <strong>M4A – AAC</strong> repacks <code>.aac</code> <strong>without re-encoding</strong> (no
   quality loss; the bitrate does not apply).</p>
 </li>
 <li>
-<p>When saving, TagStudio only replaces the ID3 chunk (or appends one). All other parts of the file – audio, RIFF INFO,
+<p>When saving, TagStudioSX only replaces the ID3 chunk (or appends one). All other parts of the file – audio, RIFF INFO,
   <code>bext</code>, cue points, AIFF texts – stay <strong>byte-identical</strong>; the checksum of the audio data is compared before and
   after, otherwise nothing is saved. Backups and “Restore” work as with MP3.</p>
 </li>
@@ -341,7 +344,7 @@ name each field is stored in each format.</p>
   new ID3 chunk and leaves INFO unchanged.</li>
 <li>WAV files over 4 GB (RF64) and damaged files are not saved. WAV/AIFF have no ID3v1.</li>
 <li><strong>Player (#448, #454):</strong> WAV, AIFF, FLAC, M4A and OGG/Opus play in the preview player like MP3 (waveform, seeking;
-  cues from the ID3 chunk for WAV/AIFF). TagStudio serves AIFF internally as WAV; <strong>ALAC</strong> (lossless M4A) is converted
+  cues from the ID3 chunk for WAV/AIFF). TagStudioSX serves AIFF internally as WAV; <strong>ALAC</strong> (lossless M4A) is converted
   once with FFmpeg into a WAV copy in the cache (<code>~/TagStudio/cache/play</code>, at most 2 GB) on first playback – the files
   themselves are not changed. Compressed AIFC (e.g. µ-law) is not played.</li>
 <li><strong>Convert (#451, #456):</strong> right-click on selected tracks › <strong>Convert (WAV, AIFF, FLAC, M4A, MP3) …</strong> creates a new
@@ -386,7 +389,7 @@ status and note (click the note to edit it).</p>
   “Artist - Title (Mix)” per line, e.g. from a tracklist). Duplicates (same suggestion, same store ID or same artist +
   title + mix) are not added again. From SonoVault suggestions only artist, title and mix are taken over.</li>
 <li><strong>Status:</strong> 🛒 marks a track for buying, ✕ drops it (stays under “Dropped”, ↺ brings it back). <strong>Bought</strong> is
-  detected by TagStudio itself via the <strong>Purchases</strong> list (same Beatport ID or artist + title + mix), <strong>In library</strong> as
+  detected by TagStudioSX itself via the <strong>Purchases</strong> list (same Beatport ID or artist + title + mix), <strong>In library</strong> as
   soon as a file is linked – automatically when taken over into the library (“Prepare”) or with “Match with library”.
   Filters: Open, Buy, Bought, In library, Dropped, All.</li>
 <li><strong>Select</strong> (check boxes) several entries: set status, move, remove (with confirmation); right-click an entry: status,
@@ -482,7 +485,7 @@ player A or B.</p>
 <em>Preferences › Advanced › rekordbox xml</em> add the file, then the playlist appears in the “rekordbox xml” area and can
 be imported), CSV for Excel with transition ratings, and write <strong>track numbers in set order</strong> (preview, can be undone,
 saved as usual).</p>
-<p>TagStudio remembers the set and the options; tracks from another folder stay in the set but appear grey until their
+<p>TagStudioSX remembers the set and the options; tracks from another folder stay in the set but appear grey until their
 folder is loaded in the tagger again.</p>
 <p><strong>Playlist ▾</strong> (top): save the set as a playlist (new ones go into the folder “DJ-Sets”, with locks and options) or
 load any playlist into the set. Duplicate tracks of a playlist are left out – in the set every track appears once.</p>
@@ -494,7 +497,7 @@ load any playlist into the set. Duplicate tracks of a playlist are left out – 
   an existing one or create a new one with a folder. <strong>Ctrl+Shift+P</strong> puts the selected tracks into the most recently
   used playlist. In the DJ set the same works by right-clicking a track. <strong>“Search online ›”</strong> in the right-click menu
   (tagger, playlists, DJ set) opens the search at Beatport, Spotify, SoundCloud, Apple Music or YouTube with artist and
-  title – also for entries without a file. If a track is already contained, TagStudio
+  title – also for entries without a file. If a track is already contained, TagStudioSX
   asks: skip or add anyway (duplicates are allowed).</li>
 <li><strong>Manage:</strong> on the left the tree with folders (any depth), “Recently used” and search; dragging playlists onto a
   folder moves them. Right-click: rename (F2), duplicate, move, colour and note, merge with others, archive. On the
@@ -508,7 +511,7 @@ load any playlist into the set. Duplicate tracks of a playlist are left out – 
 <li><strong>Playlist folder:</strong> every playlist is also stored as M3U8 (relative paths) in <code>03_Playlists</code> in the base folder,
   subfolders as in the tree – for reading into Engine DJ, VirtualDJ and other programs. Set it under Settings ›
   Storage and folders. If another program changes a file there or adds a new one, the page reports it (“Changes in
-  the folder …”) – take over, keep or ignore; TagStudio never overwrites anything without asking.</li>
+  the folder …”) – take over, keep or ignore; TagStudioSX never overwrites anything without asking.</li>
 <li><strong>Smartlists (⚡):</strong> “+ Smartlist” creates a playlist that fills itself by rules – e.g. “BPM 124–128 and ★ ≥ 4”.
   Source: the library (tagger default folder, library from “Prepare” or <code>01_Library</code>, with list cache), the tracks
   loaded in the tagger (including unsaved changes) or another playlist. Rules on text, artist, title, album, genre,
@@ -529,7 +532,7 @@ load any playlist into the set. Duplicate tracks of a playlist are left out – 
   DJ …”, “From VirtualDJ …”</strong> and “From Lexicon …” fetch the playlists of these programs (crates, playlists with
   folders, virtual folders) – the library is looked for in the usual place and on external drives and <strong>only read</strong>;
   fetching again updates them. <strong>“Paste tracklist …”</strong> takes over a copied tracklist from 1001Tracklists, MixID,
-  Beatport etc. (one “Artist - Title” per line) as entries without a file; TagStudio does not fetch any web page.
+  Beatport etc. (one “Artist - Title” per line) as entries without a file; TagStudioSX does not fetch any web page.
   For MixID and 1001Tracklists the dialog shows short instructions with a link (open the mix in your browser, select
   and copy the tracklist, paste it); timestamps also above 99 minutes (“106:00”).
   <strong>“Recognise from mix …”</strong> (with the “Analyse mix” plugin) finds the tracks of your library in a mix file and saves
@@ -555,7 +558,7 @@ load any playlist into the set. Duplicate tracks of a playlist are left out – 
 entirely locally with the “Analyse mix” plugin (own environment with NumPy, SciPy, FFmpeg, about 100 MB – “Install …”
 under Plugins); nothing is uploaded or downloaded.</p>
 <ul>
-<li><strong>Once “Index library …”</strong> (background job, about 0.4 MB per track). Afterwards TagStudio updates the index by
+<li><strong>Once “Index library …”</strong> (background job, about 0.4 MB per track). Afterwards TagStudioSX updates the index by
   itself: new tracks after “Prepare”, at start in the background, moved tracks immediately (<strong>Options …</strong>).</li>
 <li><strong>“Analyse mix …”:</strong> choose the mix file, optionally the known tracklist (one “Artist - Title” per line, ideally
   with timestamps, also copied straight from YouTube) for comparison; optionally <strong>in the background</strong> (progress in
@@ -576,7 +579,7 @@ under Plugins); nothing is uploaded or downloaded.</p>
   “Recognised online as ideas” keeps them in a wish list. Spots already checked are not sent again. For your own use
   only – do not publish such tracklists.</li>
 <li><strong>Gaps from the tracklist (free):</strong> if the analysis has a known tracklist with timestamps (inserted when analysing or
-  later with “Insert tracklist …”), TagStudio fills every gap with the entry whose time lies in it (at most 60 s next to
+  later with “Insert tracklist …”), TagStudioSX fills every gap with the entry whose time lies in it (at most 60 s next to
   it) – marked “from tracklist”. Only what is left needs online recognition.</li>
 <li><strong>Link with the library:</strong> tracks without a file (recognised online or from the tracklist) are linked automatically
   with the new file after “Prepare” (“linked · SonoVault”), including a saved playlist; by hand with “Match with
@@ -589,26 +592,26 @@ under Plugins); nothing is uploaded or downloaded.</p>
 <p>Bought tracks from all stores in one place – <strong>Beatport</strong> for now (sign in to the Beatport plugin). Page <strong>Purchases</strong>
 in the sidebar: table with title, artist, mix, length, key, BPM, catalogue number, store, purchase date (if the store
 provides it, otherwise “first seen”) and a link to the store. Drag the edge of a column header to change its width
-(double-click: fit to content, ←/→ on the handle; right-click the header row: reset) – TagStudio remembers it, in the
+(double-click: fit to content, ←/→ on the handle; right-click the header row: reset) – TagStudioSX remembers it, in the
 Tag fixer as well. The <strong>⇔ “Best Match”</strong> icon above the table (in the Tagger at the left of the table header) spreads the visible columns over the available width by content
 (fixed columns like the checkbox stay). Double-click a found purchase to play the file. <strong>“↻ Refresh”</strong> fetches new purchases and matches
 everything with the library: <em>in library</em>, <em>in inbox</em>, <em>unclear</em> or <em>missing</em>. <strong>“Download missing”</strong> (or the selected
 ones) puts the files unchanged into the inbox folder (<code>00_New</code> or the inbox of “Prepare”, changeable under
 “Folder …”) – continue from there as usual. Pre-orders are not downloaded. Beatport does not officially offer
 downloading. If Beatport refuses the saved access for it, a window <strong>“Sign in to download”</strong> appears: sign in like on
-the website, valid only while TagStudio is running (password and token are not saved), then TagStudio downloads the
-tracks again right away; “● Beatport: session …” shows the sign-in, “Sign out” ends it. If that fails too, TagStudio
+the website, valid only while TagStudioSX is running (password and token are not saved), then TagStudioSX downloads the
+tracks again right away; “● Beatport: session …” shows the sign-in, “Sign out” ends it. If that fails too, TagStudioSX
 shows how to download the tracks yourself on Beatport's download page and take them over with “Fetch”.
 <strong>“Beatport playlists ▾”</strong> (only with the setting switched on in the Beatport plugin, off by default):
 “Download Tracks …” puts the tracks without a file into playlists <code>TagStudio_DOWNLOAD_&lt;date&gt;_&lt;n&gt;</code> of 100 each – open
 the playlist in Beatport and add all to the download; “Playlists per purchase date …” creates or completes
 <code>TagStudio_BUY_YYYY_MM_DD</code> (one playlist per date with all tracks); “Clean up …” deletes the download playlists after confirmation. <strong>If “Download missing” cannot download a track</strong>,
-TagStudio releases it for download at Beatport automatically and shows the <strong>save location to copy</strong> (paste it as the
-target in the browser) plus “Open downloads at Beatport”; TagStudio detects the files downloaded in the browser (also ZIP)
+TagStudioSX releases it for download at Beatport automatically and shows the <strong>save location to copy</strong> (paste it as the
+target in the browser) plus “Open downloads at Beatport”; TagStudioSX detects the files downloaded in the browser (also ZIP)
 on the page itself and <strong>links</strong> them (“Take over downloads” works by hand too). <strong>“Move to library …”</strong> moves purchases
 “in inbox” into a library (never overwriting) and opens them in the Tagger if you like. <strong>“Release for download again …”</strong> (also in the
 right-click menu) resets the download of the selected or missing purchases at Beatport – they then appear in the
-download queue at Beatport (after confirmation, does not need the playlist setting). TagStudio never changes other
+download queue at Beatport (after confirmation, does not need the playlist setting). TagStudioSX never changes other
 playlists. <strong>“Strict”</strong> matches only when artist, title and mix fit – even with the same ISRC. <strong>“Check unclear …”</strong> (with selected rows “Check selected …”; clicking an unclear purchase opens it directly,
 right-click shows the context menu with “Correct …”) opens a wide correction window per reason: for several matches the candidates with their tags to
 choose from, for a different mix the file's title, subtitle and file name to adjust (“Like the purchase”, “Change and
@@ -664,7 +667,7 @@ subfolders.
   remembered. For tracks with cue points two buttons jump to the previous/next cue.
 - <strong>Waveform:</strong> calculated once on first play and stored in the cache (<code>~/TagStudio/cache/wave</code>, stays valid when
   editing tags and renaming); can be switched off in the ⋯ menu or in the settings.
-  <strong>Waveform in the MP3</strong> (#222, Settings › Backups and saving, off by default): when saving, TagStudio also stores it
+  <strong>Waveform in the MP3</strong> (#222, Settings › Backups and saving, off by default): when saving, TagStudioSX also stores it
   as its own GEOB “TagStudio Overview” (about 1.6 KB) in the file – it then travels with the file and survives clearing
   the cache. Serato fields stay untouched; without a cache the player shows its own waveform first, then Serato's.
 - <strong>Cue marks</strong> from Serato (cues and loops with colour and name) and Mixed In Key above the bar: a click jumps
@@ -700,7 +703,7 @@ subfolders.
   (Settings › Player) can be switched off – then the pitch changes with the tempo like on a turntable. The waveform
   shows grid lines (bar/phrase stronger, estimated ones paler). <strong>Sync</strong> in player B brings it to the tempo and – with
   a beatgrid – onto the beat of player A. The <strong>magnifier</strong> shows a high-resolution section around the position with
-  the Serato grid above and TagStudio's own analysis below.
+  the Serato grid above and TagStudioSX's own analysis below.
   <strong>Metronome during transitions:</strong> if the metronome is active for A, it stays tied to the beatgrid of the old track
   during an automatic crossfade until it has completely faded out; then it switches to the new grid automatically. It
   also stays active when the new grid only becomes available through the audio analysis. Player B stays independent.
@@ -741,22 +744,22 @@ subfolders.
   back byte-exactly” (exactly the snapshot state including Serato/cue data, backup first; tracks with changed audio are
   skipped).
 - <strong>Several folders</strong> with colour, unique name and path; display name and folder can be changed, the daily snapshot
-  can be switched off per folder. As long as no folder is watched, TagStudio points this out on start.
+  can be switched off per folder. As long as no folder is watched, TagStudioSX points this out on start.
 - <strong>Automation:</strong> one snapshot per folder once a day, on start the question with the number of changed tracks (both
   can be switched off). Clean-up: 20 automatic ones + one per week for the last 12 weeks (adjustable).
 - <strong>Storage space</strong> per snapshot, per folder and in total; the sum is also shown in the sidebar.
 - <strong>⚑ New baseline:</strong> set the current state (new snapshot) or an existing snapshot as the new starting point and
   delete older snapshots; pinned ones only if explicitly chosen. The baseline is marked and never deleted when
   cleaning up.
-- <strong>Watching while TagStudio runs:</strong> every 5 minutes (adjustable) a thrifty look at size and modification time; “n
-  tracks changed externally” in the footer opens the journal. TagStudio's own saves do not count.
+- <strong>Watching while TagStudioSX runs:</strong> every 5 minutes (adjustable) a thrifty look at size and modification time; “n
+  tracks changed externally” in the footer opens the journal. TagStudioSX's own saves do not count.
 - <strong>In the comparison:</strong> choose a <strong>snapshot</strong> on the left or right (📷 next to the path) – read-only, values only go
   towards the real files. Matching by <strong>“audio content”</strong> also finds renamed and moved tracks.
 - <strong>Change the storage location:</strong> the whole store is copied, checked and only then removed at the old location –
   e.g. into the MP3 folder (<code>.tagstudio-snapshots</code>) to pass it on with its history. When a folder with such a store
-  is read, TagStudio offers to use it.
+  is read, TagStudioSX offers to use it.
 - <strong>Log</strong> per snapshot job in <code>Logs/snapshots.log</code>: start, end, duration, tracks, errors and storage space.
-- Independently of this, TagStudio protects against overwriting changes made elsewhere when <strong>saving</strong>: it shows what
+- Independently of this, TagStudioSX protects against overwriting changes made elsewhere when <strong>saving</strong>: it shows what
   another program has changed since reading and, if wanted, takes it over together with your own changes.</p>
 <h3 id="backups">Backups</h3>
 <p>All backups with files, status (restorable/same/missing/audio changed) and <strong>changed fields</strong>. A click opens the
@@ -780,7 +783,7 @@ backed up first), delete a backup, automatic backup on/off, change/open the fold
   “From Beatport …” (entries without a file with a link, read only).</li>
 <li><strong>Online metadata:</strong> album, date, label, catalogue number, ISRC, genre, cover and more from MusicBrainz (also via
   AcoustID fingerprint), Deezer, Spotify, iTunes, SoundCloud, Discogs, <strong>SonoVault</strong> (own key, Free: 1000 requests per
-  month – TagStudio counts along; BPM/key for comparison only, platform IDs display only) and Last.fm. Default: only complete empty fields; per field the first
+  month – TagStudioSX counts along; BPM/key for comparison only, platform IDs display only) and Last.fm. Default: only complete empty fields; per field the first
   source is preselected, others appear as alternatives. Discogs token, Last.fm and AcoustID keys under Plugins ›
   Online metadata › “Key …” (stored encrypted); “Test connections” checks the services.</li>
 <li><strong>SonoVault also:</strong> optionally own fields <code>TXXX:SONOVAULT_*</code> with origin “SonoVault” (option in online metadata),
@@ -799,7 +802,7 @@ backed up first), delete a backup, automatic backup on/off, change/open the fold
 <li><strong>Take over beaTunes:</strong> MOOD_DANCEABILITY, MOOD_ACOUSTIC, MOOD_HAPPY, MOOD_AGGRESSIVE (written into the files by
   beaTunes) as audio features. <strong>Take over Lexicon:</strong> danceability, energy, happiness, optionally rating, popularity,
   color and custom tags via the Lexicon Local API (matched by path or artist + title). Both with <strong>matching</strong>: if a
-  value in the file was changed since the last takeover, the suggestion is not ticked – TagStudio asks. Lexicon also:
+  value in the file was changed since the last takeover, the suggestion is not ticked – TagStudioSX asks. Lexicon also:
   open selected tracks and playlists, optionally update paths, add new tracks, write tags back and <strong>send playlists</strong>
   (Playlists › More ▾ › “Send to Lexicon …”: creates the playlist in Lexicon, sending again inserts missing tracks at
   their position and removes nothing; only with writing back switched on, see <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/PLUGINS.en.md">PLUGINS.en.md</a>).</li>
@@ -812,7 +815,7 @@ backed up first), delete a backup, automatic backup on/off, change/open the fold
 </ul>
 <h3 id="update-layout-keyboard">Update, layout, keyboard</h3>
 <ul>
-<li><strong>Update:</strong> “Check for update” at the bottom of the sidebar; TagStudio checks by itself on start and every 15
+<li><strong>Update:</strong> “Check for update” at the bottom of the sidebar; TagStudioSX checks by itself on start and every 15
   minutes (dot on the button) and announces a new version with a <strong>pop-up</strong> (#417: once per version, “Later” = again
   at the next start; never while a task runs). “Don't notify me again” in the pop-up or Settings › Updates › “Notify me
   about a new version” switches the pop-up off – then only the marker on the button remains. Under Settings › Updates: <strong>official versions only</strong> or <strong>beta versions too</strong>. The installed app shows the
@@ -822,7 +825,7 @@ backed up first), delete a backup, automatic backup on/off, change/open the fold
 <li><strong>Window and program:</strong> at the very bottom of the sidebar full screen (F11 too), window mode (back from full screen
   or maximised), restart and quit. On quitting – also via the window's X – “Saving settings …” appears briefly;
   unsaved changes and running jobs are asked about first. Only <strong>one instance</strong> ever runs; a second start reports
-  “TagStudio is already running”.</li>
+  “TagStudioSX is already running”.</li>
 <li><strong>Release notes:</strong> below the update button – what is new in the installed version and, if available, in the newest
   one; below that “More versions” with all older versions to expand; with a link to GitHub.</li>
 <li><strong>Splitters:</strong> sidebar, pair list, table columns, editing area and field name column can be dragged (or with ←/→ on
@@ -853,12 +856,12 @@ source:</strong> when a store plugin (e.g. Beatport) is switched on, <code>90_Do
 the workflow gets the source “Beatport” (fetch: download subfolder → inbox subfolder) and purchase downloads go to
 <code>90_Download\Beatport</code>; manual downloads belong in <code>90_Download\_Manuell</code>. The workflow fields inbox, work and library
 may stay empty – they then follow the roles (inbox, work, main library). <strong>Cloud (OneDrive, Google Drive, Dropbox):</strong> roles and
-libraries may lie in a folder synchronised by the desktop client – TagStudio detects it (“☁ OneDrive”), additionally
+libraries may lie in a folder synchronised by the desktop client – TagStudioSX detects it (“☁ OneDrive”), additionally
 stores the path relative to the sync folder (also valid on a second computer), skips <strong>online-only files</strong> (“files on
 demand”) when reading – nothing downloads unnoticed, can be switched on – and reports <strong>conflict copies</strong> of the client.
 Snapshots, work and backup inside a sync folder get a hint (not recommended). Sync folders and “online-only files” live in their own card <strong>Settings › Cloud</strong> (#324). <strong>Library mirror</strong>
 (#403): in the same card the music is placed as a <strong>one-way copy</strong> into a cloud folder (e.g. private OneDrive – the
-folder is suggested when “Private” is chosen under Plugins › OneDrive › “Account type …”). TagStudio keeps working only
+folder is suggested when “Private” is chosen under Plugins › OneDrive › “Account type …”). TagStudioSX keeps working only
 with the library; nothing is ever changed in the mirror. <strong>Layout</strong> (#413): default is “path of the library without
 drive” – <code>D:\Musik\DJ</code> becomes <code>&lt;OneDrive&gt;\Musik\DJ</code> (macOS: <code>/Volumes/Musik/DJ</code> → <code>&lt;OneDrive&gt;/DJ</code>), and <code>index.json</code>
 and playlists go to <code>&lt;OneDrive&gt;/TagStudio/Spiegel</code>; alternatively “one folder per library, named after it”. Below the
@@ -870,7 +873,7 @@ write playlists as M3U8 with relative paths, set copies “online-only” (Windo
 only reported and deleted after confirmation. The mirror also contains <code>index.json</code> (title, artist, BPM, key,
 duration). <strong>Program data backup</strong> (#402): settings (without credentials), playlists
 with ideas/wish lists, purchases, Discover (without SonoVault entries), Prepare, mixes and carts as a ZIP file
-<code>TagStudio-Programmdaten_&lt;computer&gt;_&lt;date&gt;.zip</code> into a folder – suggested <code>OneDrive/TagStudio/Sicherung</code> (#415) – manually (“Back up
+<code>TagStudioSX-Programmdaten_&lt;computer&gt;_&lt;date&gt;.zip</code> into a folder – suggested <code>OneDrive/TagStudio/Sicherung</code> (#415) – manually (“Back up
 now”), on exit or daily. Never included: credentials, snapshots, caches, music. More backups than “keep” (default 10)
 are deleted only after confirmation. <strong>Restore …</strong> shows a preview (what is replaced, which settings groups – from
 another computer window, path and player settings are not preselected), first backs up the current state
@@ -884,17 +887,17 @@ deleted files – deleting only after confirmation. Music, snapshots, work, cach
 the services. “Change …” (also for the base folder) shows what lies in the
 previous folder (files, size, free space, same names at the target) and asks <strong>Move / Copy / Don't take over</strong> – for
 libraries “Don't take over” is preselected, with a note that Engine DJ, Lexicon, Rekordbox, Serato and VirtualDJ have
-to look for their paths themselves afterwards (TagStudio never changes other databases). Nothing is ever overwritten
+to look for their paths themselves afterwards (TagStudioSX never changes other databases). Nothing is ever overwritten
 (“keep target” or “name (2)”); on the same drive files are renamed, across drives copied, verified with SHA-256 and only
 then removed. The job can be cancelled without half files; references in playlists (M3U8 rewritten), purchases,
 snapshots, <code>_aussortiert.csv</code>, Prepare, history and queue are updated; log <code>Ordnerwechsel.csv</code> in the export folder; an
 old folder that became empty is only deleted after asking. “Create structure …” creates missing folders. On the first start after the update the previous settings are taken
-over; if the library was entered differently in different places, TagStudio shows the overview <strong>“We found these
+over; if the library was entered differently in different places, TagStudioSX shows the overview <strong>“We found these
 folders”</strong> to decide (nothing is silently dropped). Concept (German): <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/docs/KONZEPT-ORDNER.md">docs/KONZEPT-ORDNER.md</a>.
-TagStudio only backs up tags – back up the music itself to another drive as well. All storage locations at a glance
+TagStudioSX only backs up tags – back up the music itself to another drive as well. All storage locations at a glance
 (German): <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/docs/KONZEPT-SPEICHER.md">docs/KONZEPT-SPEICHER.md</a>.</p>
 <p><picture><source media="(prefers-color-scheme: dark)" srcset="img/cloud-dark.png"><img alt="Settings › Cloud: mirror and backup" src="img/cloud-light.png"></picture></p>
-<p><strong>Profiles:</strong> under Settings › Profiles another profile can be created – an independent TagStudio instance with its
+<p><strong>Profiles:</strong> under Settings › Profiles another profile can be created – an independent TagStudioSX instance with its
 own settings and data (under <code>~/TagStudio-Profile/&lt;name&gt;/</code>). An empty profile starts like a fresh installation with the
 <strong>setup wizard</strong>. Plugins, the stems environment and models are shared. It is started via the profile choice on start,
 a desktop shortcut or <code>--profil name</code>; the default profile uses <code>~/.tagstudio.json</code> and <code>~/TagStudio</code> as before.</p>
@@ -967,7 +970,7 @@ language too.</p>
 </tr>
 </tbody>
 </table>
-<p>Next to it is <code>~/.tagstudio.lock</code>: locked as long as TagStudio runs (one instance only).</p>
+<p>Next to it is <code>~/.tagstudio.lock</code>: locked as long as TagStudioSX runs (one instance only).</p>
 <p>The unimportant fields (<code>"trivial"</code>, placeholder <code>*</code>) and your own origin assignments (<code>"tag_origins"</code>) can be edited
 in the settings.</p>
 </section><section data-s="6"><h2 id="technical-details">Technical details</h2>
@@ -1018,6 +1021,13 @@ without data loss, the audio byte-identical each time.</p>
   versions as <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/milestones">milestones</a>.</li>
 </ul>
 </section><section data-s="9"><h2 id="versions-releases">Versions &amp; releases</h2>
+<h3 id="new-name-from-500-tagstudiosx">New name from 5.0.0: TagStudioSX</h3>
+<p>Up to version 4.16 the program was called “MarKusSXCH TagStudio”. From 5.0.0 it is <strong>TagStudioSX</strong>, a product of the
+MarKusSXCH brand (“Developed by MarKusSXCH”). <strong>Unchanged:</strong> settings and data (<code>~/TagStudio</code>, <code>~/.tagstudio.json</code>,
+profiles), the tag fields in your music files (<code>TAGSTUDIO_…</code>, “TagStudio Overview”), <code>TagStudio_…</code> playlists on Beatport
+and Spotify, plugins and the GitHub address. <strong>New:</strong> program file <code>TagStudioSX.exe</code> / <code>TagStudioSX.app</code>, downloads
+<code>TagStudioSX-…</code>, colours and wordmark. On Windows the update replaces the old version including shortcuts; on macOS
+install 5.0.0 once by hand and then delete <code>TagStudio.app</code>.</p>
 <p><strong>Scheme MAJOR.MINOR.PATCH</strong> (<a href="https://semver.org/">Semantic Versioning</a>), single source: <code>version.py</code>.
 PATCH only bug fixes, MINOR new features (the normal case), MAJOR big breaks, pre-releases such as <code>3.2.0-beta.1</code> for
 testing. Every change goes into <code>CHANGELOG.md</code> under “Unveröffentlicht” right away; <code>python packaging/release.py X.Y.Z</code>
@@ -1035,13 +1045,13 @@ the installers for Windows and macOS (betas Windows only).</p>
 <li><strong>Security vulnerabilities</strong> please report privately, not publicly – see <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/SECURITY.md">SECURITY.md</a>.</li>
 </ul>
 </section><section data-s="11"><h2 id="classic-interface-frozen">Classic interface (frozen)</h2>
-<p>TagStudio's first interface (<code>tagstudio.py</code>, tkinter) is <strong>frozen at version 3.0</strong> and no longer developed. It can
+<p>TagStudioSX's first interface (<code>tagstudio.py</code>, tkinter) is <strong>frozen at version 3.0</strong> and no longer developed. It can
 compare, copy, edit fields, unify multiple values (tag fixer), back up and restore and has an icon toolbar. Everything
 added since (tagger, snapshots, player, plugins …) is only available in the new interface. Start:
 <code>start_classic_windows.bat</code>, <code>start_classic_mac.command</code> or <code>python3 tagstudio.py [left] [right]</code>. It uses the same
 settings and is German only.</p>
 </section><section data-s="12"><h2 id="licence">Licence</h2>
-<p>© 2026 Markus Keller. MarKusSXCH TagStudio is free software: you can redistribute it and/or modify it under the terms
+<p>© 2026 Markus Keller. TagStudioSX is free software: you can redistribute it and/or modify it under the terms
 of the <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/LICENSE">GNU General Public License, version 3</a> or (at your option) any later version. The program is
 distributed in the hope that it will be useful, but <strong>without any warranty</strong> – details in the licence. Bundled or
 later installed third-party components (e.g. pywebview, FFmpeg, audio-separator) are under their own licences.</p></section></article></div></main><script>
@@ -1061,7 +1071,7 @@ later installed third-party components (e.g. pywebview, FFmpeg, audio-separator)
   }, 180); });
 })();
 </script>
-<footer>MarKusSXCH TagStudio · <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio">GitHub</a> · <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/LICENSE">GNU GPL v3</a> ·
+<footer>TagStudioSX · Developed by <a href="https://markussx.ch">MarKusSXCH</a> · <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio">GitHub</a> · <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/blob/main/LICENSE">GNU GPL v3</a> ·
 <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/issues">Fehler &amp; Ideen</a> · <a href="datenschutz.html">Datenschutz</a> · Diese Seite setzt keine Cookies und lädt nichts von
 fremden Servern.</footer>
 </body></html>
