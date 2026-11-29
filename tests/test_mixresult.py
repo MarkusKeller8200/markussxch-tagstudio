@@ -97,6 +97,48 @@ class TestLogic(unittest.TestCase):
         self.assertTrue(mixresult.purge_online(r, {"sonovault": 30}, today="2026-12-01"))
         self.assertEqual(mixresult.online_text(r), "")
 
+    def test_verify_unsure_online(self):
+        """#397: zweiter Ausschnitt in derselben Lücke; gleich → sicher, anders → Auswahl, kein Treffer → vermerkt."""
+        r = mixresult.new("/x/Mix.mp3", 900, rows())
+        mixresult.add_online(r, [({"start": 450, "end": 480, "gap": 390.0}, {"artist": "X", "title": "Y", "conf": 0.45})],
+                             "sonovault", "SonoVault", today="2026-11-29")
+        n = next(i for i, x in enumerate(r["rows"]) if x.get("online"))
+        self.assertTrue(mixresult.needs_verify(r["rows"][n]))
+        self.assertFalse(mixresult.needs_verify(r["rows"][0]))                     # Bibliothek: nie
+        c = mixresult.plan_verify(r, n, 30)
+        self.assertEqual((c["start"], c["end"]), (490.0, 520.0))                  # 10 s hinter dem ersten
+        self.assertTrue(390 + mixresult.CLIP_EDGE <= c["start"] and c["end"] <= 615 - mixresult.CLIP_EDGE)
+        # gleicher Titel → sicher, Bereich erweitert, Stelle gemerkt
+        g = dict(r, rows=[dict(x) for x in r["rows"]], probed=list(r["probed"]))
+        self.assertEqual(mixresult.apply_verify(g, n, c, {"artist": "x", "title": "y", "conf": 0.5}), "ok")
+        self.assertEqual((g["rows"][n]["end"], g["rows"][n]["conf"]), (520.0, mixresult.SURE))
+        self.assertFalse(mixresult.needs_verify(g["rows"][n]))
+        self.assertIn([490.0, 520.0], g["probed"])
+        self.assertEqual(mixresult.clean_row(g["rows"][n])["verified"], "ok")
+        # anderer Titel → beide, Auswahl
+        self.assertEqual(mixresult.apply_verify(r, n, c, {"artist": "Z", "title": "W", "conf": 0.7}), "diff")
+        self.assertEqual(r["rows"][n]["alt"]["title"], "W")
+        self.assertTrue(mixresult.needs_verify(r["rows"][n]))                       # bis entschieden
+        c2 = mixresult.plan_verify(r, n, 30)
+        self.assertNotEqual((c2["start"], c2["end"]), (490.0, 520.0))              # nie dieselbe Stelle
+        mixresult.pick_alt(r, n, "alt")
+        self.assertEqual((r["rows"][n]["title"], r["rows"][n]["verified"]), ("W", "picked"))
+        self.assertNotIn("alt", r["rows"][n])
+        with self.assertRaises(ValueError):
+            mixresult.pick_alt(r, n, "alt")
+        # kein Treffer
+        h = mixresult.new("/x/Mix.mp3", 900, rows())
+        mixresult.add_online(h, [({"start": 450, "end": 480, "gap": 390.0}, {"artist": "X", "title": "Y", "conf": 0.4})],
+                             "sonovault", "SonoVault")
+        m = next(i for i, x in enumerate(h["rows"]) if x.get("online"))
+        self.assertEqual(mixresult.apply_verify(h, m, mixresult.plan_verify(h, m, 30), None), "none")
+        # kein Platz in einer engen Lücke
+        t = mixresult.new("/x/Mix.mp3", 400, [{"start": 0, "end": 100, "path": "/a", "title": "A", "conf": 0.9},
+                                              {"start": 170, "end": 400, "path": "/b", "title": "B", "conf": 0.9}])
+        mixresult.add_online(t, [({"start": 120, "end": 150, "gap": 100.0}, {"artist": "X", "title": "Y", "conf": 0.4})], "sv", "SV")
+        k = next(i for i, x in enumerate(t["rows"]) if x.get("online"))
+        self.assertIsNone(mixresult.plan_verify(t, k, 30))
+
     def test_tracklist_fills_gaps(self):
         """#394: Zeitmarken in einer Lücke (±60 s) → Zeilen „aus Tracklist“; schon vorhandene/verworfene nicht."""
         tl = ("01. [00:10] Intro Act - Anfang\n[04:56] Dan Sushi - Shadows\n06:40 Boxer - Verde\n"
@@ -191,6 +233,48 @@ class TestSession(unittest.TestCase):
         r2 = self.s.mix_to_playlist(self.rid)                               # zweites Mal: dieselbe Playlist nachführen
         self.assertEqual(r2["playlist"], pl["id"])
         self.assertEqual(len(self.s._pls().get(pl["id"])["items"]), 1)
+
+    def test_verify_session(self):
+        """#397: Kostenvorschau, nur mit Bestätigung, Lauf mit nachgebautem Dienst, Auswahl bei Abweichung."""
+        import time
+        from unittest import mock
+        import mixresult
+        res = mixresult.load(self.s._mix_dir(), self.rid)
+        mixresult.add_online(res, [({"start": 450, "end": 480, "gap": 390.0}, {"artist": "X", "title": "Y", "conf": 0.45})],
+                             "fake", "Fake")
+        mixresult.save(self.s._mix_dir(), res)
+        n = next(i for i, x in enumerate(res["rows"]) if x.get("online"))
+        rec = {"id": "fake", "name": "Fake", "ready": True, "cost": {"30": 11}, "unit": "Kredite", "quota": "",
+               "default": 30, "seconds": [15, 30]}
+        calls = []
+        p1 = mock.patch.object(self.s.plugins, "recognizers", lambda *_a, **_k: [rec])
+        p2 = mock.patch.object(self.s.plugins, "recognize",
+                               lambda pid, mix, start, secs, **_k: calls.append(start) or [{"artist": "Z", "title": "W", "conf": 0.7}])
+        p1.start()
+        p2.start()
+        self.addCleanup(p1.stop)
+        self.addCleanup(p2.stop)
+        line = next(l for l in self.s.mix_get(self.rid)["lines"] if not l.get("gap") and l["online"])
+        self.assertTrue(line["verify"])
+        pv = self.s.mix_verify_plan(self.rid, n)
+        self.assertEqual((pv["cost"], pv["clip"]["start"]), (11, 490.0))
+        self.assertFalse(self.s.start_mix_verify(self.rid, n, {})["ok"])                 # ohne Bestätigung
+        self.assertEqual(calls, [])
+        self.assertTrue(self.s.start_mix_verify(self.rid, n, {"confirm": True})["ok"])
+        for _ in range(300):
+            st = self.s.task_status()
+            if st.get("done"):
+                break
+            time.sleep(0.02)
+        self.assertEqual(st["result"]["state"], "diff")
+        self.assertEqual(calls, [490.0])
+        line = next(l for l in self.s.mix_get(self.rid)["lines"] if not l.get("gap") and l["online"])
+        self.assertEqual((line["verified"], line["alt"]["title"]), ("diff", "W"))
+        d = self.s.mix_verify_pick(self.rid, n, "first")
+        line = next(l for l in d["lines"] if not l.get("gap") and l["online"])
+        self.assertEqual((line["title"], line["verified"], line["verify"]), ("Y", "picked", False))
+        with self.assertRaises(ValueError):
+            self.s.mix_verify_plan(self.rid, 0)                                          # Bibliothek-Zeile
 
     def test_export_audio_ideas_delete(self):
         dest = os.path.join(self.home, "out.cue")

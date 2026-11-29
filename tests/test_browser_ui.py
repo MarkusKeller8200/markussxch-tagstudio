@@ -4354,6 +4354,33 @@ class UiTest(unittest.TestCase):
         pg.click('.nav[data-module="ideas"]')
         pg.wait_for_function("document.body.innerText.includes('Kaltes Glas')")
 
+    def test_mix_verify_online(self):
+        """#397: unsicherer Online-Treffer → „Nachprüfen …“ (ohne Dienst: Hinweis), abweichender zweiter Treffer → Auswahl."""
+        import mixresult
+        pg = self.pg
+        f = sorted(os.path.join(self.lib, n) for n in os.listdir(self.lib) if n.endswith(".mp3"))
+        on = {"pid": "sonovault", "name": "SonoVault", "fetched": time.strftime("%Y-%m-%d")}
+        res = mixresult.new(f[0], 900, [
+            {"start": 300, "end": 330, "artist": "Mara Lind", "title": "Kaltes Glas", "conf": 0.45, "online": on},
+            {"start": 600, "end": 630, "artist": "Kai Ost", "title": "Nordlicht", "conf": 0.4, "online": on,
+             "verified": "diff", "alt": {"artist": "Lia Sand", "title": "Wellen", "conf": 0.7}}], version="1.3")
+        mixresult.save(os.path.join(self.home, "TagStudio", "Mixe"), res)
+        pg.click('.nav[data-module="mixes"]')
+        pg.wait_for_selector("#mxRows tr[data-n]")
+        self.assertEqual(pg.locator("#mxRows [data-mxverify]").count(), 2)
+        pg.click('#mxRows tr[data-n="0"] [data-mxverify]')
+        pg.wait_for_selector("#dialog:not([hidden])")
+        self.assertEqual(pg.inner_text("#dlgTitle"), "Nachprüfen")
+        self.assertRegex(pg.inner_text("#dlgText"), "Erkennungsdienst|SonoVault")
+        pg.click("#dlgBtns .primary")
+        row = pg.locator('#mxRows tr[data-n="1"]')
+        self.assertIn("Zweiter Ausschnitt", row.inner_text())
+        self.assertIn("Lia Sand - Wellen", row.inner_text())
+        row.locator('[data-mxpick="alt"]').click()
+        pg.wait_for_function("document.querySelector('#mxRows tr[data-n=\"1\"]').innerText.includes('bestätigt')")
+        self.assertIn("Lia Sand - Wellen", pg.inner_text('#mxRows tr[data-n="1"]'))
+        self.assertEqual(pg.locator('#mxRows tr[data-n="1"] [data-mxverify]').count(), 0)
+
     def test_mix_tracklist_and_link(self):
         """#394–#396: Tracklist nachträglich einfügen füllt Lücken („aus Tracklist“), Abgleich mit der Bibliothek,
         Knopf „Ordner analysieren …“."""

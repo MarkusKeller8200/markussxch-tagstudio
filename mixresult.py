@@ -79,6 +79,15 @@ def clean_row(r) -> dict | None:
         out["online"] = {"pid": str(o["pid"])[:60], "name": str(o.get("name") or o["pid"])[:60],
                          "fetched": str(o.get("fetched") or "")[:10]}
         out["path"] = ""
+        if r.get("verified") in VERIFY_STATES:               # #397: Nachprüfung mit zweitem Ausschnitt
+            out["verified"] = r["verified"]
+        a = r.get("alt")
+        if isinstance(a, dict) and (a.get("title") or a.get("artist")):
+            try:
+                out["alt"] = {"artist": str(a.get("artist") or "")[:300], "title": str(a.get("title") or "")[:300],
+                              "conf": min(1.0, max(0.0, float(a.get("conf") or 0)))}
+            except (TypeError, ValueError):
+                pass
     elif r.get("tl"):                                        # #394: aus der bekannten Tracklist (keine Datei)
         out["tl"] = True
         out["path"] = ""
@@ -267,6 +276,76 @@ def add_online(res, found, pid, name, today=None) -> int:
         new.append(row)
     res["rows"] = sorted((res.get("rows") or []) + new, key=lambda x: x["start"])
     return len(new)
+
+
+# =========================================================================== #397 unsichere Online-Treffer nachprüfen
+VERIFY_STATES = ("ok", "diff", "none", "picked")
+VERIFY_GAP = 10.0         # Abstand des zweiten Ausschnitts zum ersten
+
+
+def needs_verify(r) -> bool:
+    """Online-Treffer unter SURE, noch nicht nachgeprüft (abweichend bleibt nachprüfbar, bis entschieden ist)."""
+    return bool(r.get("online")) and not r.get("drop") and float(r.get("conf") or 0) < SURE \
+        and r.get("verified") not in ("ok", "picked")
+
+
+def plan_verify(res, n, seconds=30) -> dict | None:
+    """Zweiter Ausschnitt für die Zeile n: in derselben Lücke (zwischen den Nachbarn), nicht überlappend mit schon
+    geprüften Stellen, möglichst nahe am ersten – erst dahinter, sonst davor. → {"start", "end", "row"} oder None."""
+    rows = res.get("rows") or []
+    r = rows[int(n)]
+    seconds = max(5, int(seconds))
+    lo, hi = 0.0, float(res.get("duration") or 0) or r["end"] + 10 * seconds
+    for m, x in kept(res):
+        if m == int(n):
+            continue
+        if x["end"] <= r["start"] + 0.01:
+            lo = max(lo, x["end"])
+        elif x["start"] >= r["end"] - 0.01:
+            hi = min(hi, x["start"])
+    lo, hi = lo + CLIP_EDGE, hi - CLIP_EDGE
+    probed = [tuple(x) for x in res.get("probed") or [] if isinstance(x, (list, tuple)) and len(x) == 2]
+    for a in (r["end"] + VERIFY_GAP, r["start"] - VERIFY_GAP - seconds,
+              r["end"] + VERIFY_GAP + seconds, r["start"] - 2 * VERIFY_GAP - 2 * seconds):
+        a = round(a, 1)
+        if a >= lo and a + seconds <= hi and not _overlaps(a, a + seconds, probed):
+            return {"start": a, "end": round(a + seconds, 1), "row": int(n)}
+    return None
+
+
+def apply_verify(res, n, clip, hit) -> str:
+    """Ergebnis der Nachprüfung eintragen → "ok" (gleicher Titel: sicher), "diff" (anderer Titel: beide anzeigen) oder
+    "none" (kein Treffer)."""
+    r = res["rows"][int(n)]
+    res.setdefault("probed", []).append([clip["start"], clip["end"]])
+    if hit and float(hit.get("conf") or 0) >= ONLINE_MIN and _same(r, hit):
+        r["verified"] = "ok"
+        r["conf"] = max(float(r.get("conf") or 0), float(hit.get("conf") or 0), SURE)
+        r["start"], r["end"] = min(r["start"], clip["start"]), max(r["end"], clip["end"])
+        r.pop("alt", None)
+    elif hit and float(hit.get("conf") or 0) >= ONLINE_MIN:
+        r["verified"] = "diff"
+        r["alt"] = {"artist": str(hit.get("artist") or ""), "title": str(hit.get("title") or ""),
+                    "conf": float(hit.get("conf") or 0)}
+    else:
+        r["verified"] = "none"
+    return r["verified"]
+
+
+def pick_alt(res, n, which) -> None:
+    """Bei abweichender Nachprüfung entscheiden: which = "first" (bisheriger Treffer) oder "alt" (zweiter)."""
+    r = res["rows"][int(n)]
+    a = r.get("alt")
+    if r.get("verified") != "diff" or not a:
+        raise ValueError("Für diese Zeile gibt es keinen zweiten Treffer zum Auswählen.")
+    if which == "alt":
+        r["artist"], r["title"], r["conf"] = a["artist"], a["title"], max(a["conf"], SURE)
+    elif which == "first":
+        r["conf"] = max(float(r.get("conf") or 0), SURE)
+    else:
+        raise ValueError("Unbekannte Auswahl.")
+    r["verified"] = "picked"
+    r.pop("alt", None)
 
 
 def purge_online(res, retain: dict, today=None) -> bool:

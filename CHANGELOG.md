@@ -24,6 +24,9 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
 - **Serato-Daten in FLAC und M4A (#473):** Cues, Loops, Beatgrid und Wellenform, die Serato in FLAC/OGG
   (`SERATO_…`) bzw. M4A (`----:com.serato.dj:…`) speichert, erscheinen im Player, in der Spalte „Beatgrid“ und als
   Kurzfassung bei „Weitere Felder“ – nur lesen, die Felder bleiben unverändert.
+- **Mixe: unsichere Online-Treffer nachprüfen (#397):** Treffer unter 60 % lassen sich mit einem zweiten Ausschnitt
+  derselben Lücke nachprüfen (Kostenvorschau, nur mit Bestätigung). Gleicher Titel → sicher; anderer Titel → beide
+  zur Auswahl („Ersten nehmen“ / „Zweiten nehmen“).
 - **Gleicher Titel in mehreren Formaten (#450):** Der Tagger erkennt Fassungen desselben Titels in anderen Formaten
   (ISRC bzw. Künstler, Titel und Länge), zeigt „+WAV“/„+MP3“ beim Dateinamen, filtert „Nur Titel in mehreren Formaten“
   und überträgt Tags auf die andere Fassung (Vorschau je Feld, ohne Serato-/Audio-Analysen, nichts wird gelöscht). Der

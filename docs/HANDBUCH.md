@@ -535,6 +535,10 @@ unter Plugins „Installieren …“); nichts wird hochgeladen oder heruntergela
   das Häkchen „Kosten und Hochladen bestätigen“ startet. Treffer erscheinen mit „online · SonoVault“ und „nicht in der
   Bibliothek“; „Online erkannte als Ideen“ merkt sie in einer Wunschliste. Bereits geprüfte Stellen werden nicht
   nochmals gesendet. Nur für den eigenen Gebrauch – solche Tracklisten nicht veröffentlichen.
+- **Unsichere Treffer nachprüfen (#397, 5.1.0):** Online-Treffer unter 60 % haben den Knopf **„Nachprüfen …“**. Er
+  schickt einen zweiten Ausschnitt derselben Lücke (gleich daneben, nie eine schon geprüfte Stelle) – mit
+  Kostenvorschau und Häkchen wie oben. Gleicher Titel → „nachgeprüft ✓“, der Treffer gilt als sicher. Anderer Titel →
+  unter der Zeile steht „Zweiter Ausschnitt: …“ mit **Ersten nehmen** / **Zweiten nehmen**. Kein Treffer → vermerkt.
 - **Lücken aus der Tracklist (ohne Kosten):** Hat die Analyse eine bekannte Tracklist mit Zeitmarken (beim Analysieren
   eingefügt oder nachträglich mit „Tracklist einfügen …“), füllt TagStudioSX jede Lücke mit dem Eintrag, dessen Zeit darin
   liegt (höchstens 60 s daneben) – Kennzeichen „aus Tracklist“. Online erkannt wird danach nur noch, was übrig bleibt.

@@ -1967,6 +1967,8 @@ html.i18n-wait body{visibility:hidden}
 .mx-tag{display:inline-block;padding:0 6px;border-radius:99px;border:1px solid var(--line2);font-size:11px;color:var(--dim)}
 .mx-tag.warn{border-color:var(--warn, #d9a400);color:var(--warn, #d9a400)}
 .mx-tag.online{border-color:var(--acc);color:var(--acc)}
+.mx-tag.ok{border-color:var(--ok, #2e9d5b);color:var(--ok, #2e9d5b)}
+.mx-alt{margin-top:4px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .mx-gapdlg{display:flex;flex-direction:column;gap:10px;max-width:640px}
 .mx-gapdlg select{min-width:160px}
 .mx-dropped{margin:6px 0 0}

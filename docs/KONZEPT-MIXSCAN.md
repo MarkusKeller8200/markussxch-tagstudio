@@ -208,6 +208,16 @@ der lokalen Erkennung über einen Dienst gefüllt.
 - **Oberfläche** (`web/mixes.js`): Knopf „Lücken online erkennen (n) …“, „Erkennen …“ je Lücke, Fenster mit Dienst,
   Länge, Höchstzahl, Kosten und Bestätigung; Kennzeichen „online · SonoVault“, Hinweis „nicht veröffentlichen“.
 
+## 12a. Unsichere Online-Treffer nachprüfen (#397, 5.1.0)
+
+- Zeilen „online“ mit `conf < SURE` (60 %) und ohne Entscheid (`needs_verify`) bekommen „Nachprüfen …“.
+- Zweiter Ausschnitt (`plan_verify`): in derselben Lücke zwischen den Nachbarzeilen (± `CLIP_EDGE`), `VERIFY_GAP` = 10 s
+  hinter dem ersten, sonst davor bzw. weiter weg; nie überlappend mit `res["probed"]`; kein Platz → Hinweis.
+- Ergebnis (`apply_verify`): gleicher Titel (`_same`) → `verified: ok`, Sicherheit mindestens SURE, Bereich erweitert;
+  anderer Titel → `verified: diff` + `alt` (beide sichtbar, Auswahl `pick_alt` → `picked`); kein Treffer → `none`.
+- Session `mix_verify_plan` (Kostenvorschau, nichts hochgeladen), `start_mix_verify` (nur mit `confirm`),
+  `mix_verify_pick`. Kosten wie #393 je Ausschnitt.
+
 ## 13. Erweiterungen #394–#396 (Plugin 1.3, 29.10.2026)
 
 Vorschläge aus dem Chat 28.10. 23:54, Auftrag User 23:56 („60 Sekunden ist ein guter Wert, umsetzen“).

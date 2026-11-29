@@ -54,12 +54,14 @@ function mixRowsHtml(d) {
           : l.tl ? ' <span class="mx-tag online" title="Aus der bekannten Tracklist – Zeitmarke in einer Lücke">aus Tracklist</span>'
           : l.exists ? "" : ' <span class="mx-tag warn" title="Die Datei ist nicht mehr am gespeicherten Ort">fehlt</span>'}
           ${l.linked ? ` <span class="faint sm" title="Zuerst ohne Datei erkannt, danach mit der Bibliothek verknüpft">verknüpft · <span translate="no">${esc(l.linked)}</span></span>` : ""}
+          ${mixVerifyHtml(l)}
           ${l.also.length ? `<div class="faint sm">auch: <span translate="no">${esc(l.also.join(", "))}</span></div>` : ""}
           ${l.online || l.tl ? '<div class="faint sm">nicht in der Bibliothek</div>' : `<div class="faint sm" translate="no">${esc(l.path)}</div>`}</td>
         <td>${l.online || l.tl || l.linked ? '<span class="faint">–</span>' : (l.tempo >= 0 ? "+" : "") + l.tempo.toFixed(1) + " %" + (l.keylock ? "" : '<div class="faint sm">ohne Keylock</div>')}</td>
         <td>${l.tl ? '<span class="faint">Tracklist</span>' : `${Math.round(l.conf * 100)} %${l.sure ? "" : ' <span class="mx-tag">unsicher</span>'}`}</td>
         <td class="mx-acts"><div class="mx-btns"><button class="ghost sm mx-play" data-mxplay="mix" data-t="${l.at}" title="Im Mix ab dieser Zeit vorhören">▶ Mix</button>
           ${l.online || l.tl ? "" : `<button class="ghost sm mx-play" data-mxplay="${l.n}" data-t="${pos}" ${l.exists ? "" : "disabled"} title="Den erkannten Titel an derselben Stelle vorhören">▶ Titel</button>`}
+          ${l.verify ? `<button class="ghost sm" data-mxverify="${l.n}" title="Mit einem zweiten Ausschnitt derselben Lücke nachprüfen (kostenpflichtig)">Nachprüfen …</button>` : ""}
           <button class="ghost sm" data-mxdrop="${l.n}" title="Treffer verwerfen (falsch erkannt)">✕</button></div></td></tr>`;
     }).join("")}</tbody></table></div>`;
 }
@@ -233,6 +235,10 @@ async function mixAction(a) {
     if (x) { await act(() => call("mix_drop", MXP.sel, +x.dataset.mxdrop, true)); return; }
     const r = e.target.closest("[data-mxback]");
     if (r) { await act(() => call("mix_drop", MXP.sel, +r.dataset.mxback, false)); return; }
+    const v = e.target.closest("[data-mxverify]");
+    if (v) { await mixVerify(+v.dataset.mxverify); return; }
+    const pk = e.target.closest("[data-mxpick]");
+    if (pk) { await act(() => call("mix_verify_pick", MXP.sel, +pk.dataset.n, pk.dataset.mxpick)); return; }
     const g = e.target.closest("[data-mxgap]");
     if (g) { await mixGaps(+g.dataset.mxgap); return; }
     const l = e.target.closest("[data-mxpl]");
@@ -335,4 +341,51 @@ async function mixJobDone(j) {
   const v = await dialog({ title: "Mix analysiert", text: `${j.names[0] || ""}\n\n${j.message || ""}`,
     buttons: [{ label: "Später", value: false }, { label: "Ergebnis öffnen", value: true, primary: true }] });
   if (v) await mixOpen(j.mix_open);
+}
+
+// ====================================================================== #397 unsichere Online-Treffer nachprüfen
+/** Hinweis unter dem Titel: Ergebnis der Nachprüfung bzw. Auswahl bei abweichendem zweiten Treffer */
+function mixVerifyHtml(l) {
+  if (l.verified === "ok") return ' <span class="mx-tag ok" title="Ein zweiter Ausschnitt derselben Lücke hat denselben Titel ergeben">nachgeprüft ✓</span>';
+  if (l.verified === "picked") return ' <span class="mx-tag ok" title="Nach der Nachprüfung von Hand bestätigt">bestätigt</span>';
+  if (l.verified === "none") return '<div class="faint sm">Nachgeprüft: zweiter Ausschnitt ohne Treffer</div>';
+  if (l.verified === "diff" && l.alt) return `<div class="mx-alt sm">Zweiter Ausschnitt: <span translate="no">${esc(l.alt.artist ? `${l.alt.artist} - ${l.alt.title}` : l.alt.title)}</span> (${Math.round(l.alt.conf * 100)} %)
+      <button class="ghost sm" data-mxpick="first" data-n="${l.n}" title="Den ersten Treffer übernehmen">Ersten nehmen</button>
+      <button class="ghost sm" data-mxpick="alt" data-n="${l.n}" title="Den zweiten Treffer übernehmen">Zweiten nehmen</button></div>`;
+  return "";
+}
+
+async function mixVerify(n) {
+  const id = MXP.sel;
+  let p;
+  try { p = await call("mix_verify_plan", id, n, "", 0); } catch (e) { await info("Nachprüfen", String(e.message || e)); return; }
+  if (!p.clip) { await info("Nachprüfen", "In dieser Lücke gibt es keine freie Stelle mehr für einen zweiten Ausschnitt."); return; }
+  const secs = p.seconds_list.map((s) => `<option value="${s}"${s === p.seconds ? " selected" : ""}>${s} Sekunden</option>`).join("");
+  const html = `<div class="mx-gapdlg">
+      <p><b translate="no">${esc(p.row.artist ? `${p.row.artist} - ${p.row.title}` : p.row.title)}</b> – ${Math.round(p.row.conf * 100)} %, erkannt bei ${mixTime(p.row.start)}–${mixTime(p.row.end)}.</p>
+      <p>Ein zweiter Ausschnitt derselben Lücke wird erkannt. Ergibt er denselben Titel, gilt der Treffer als sicher; sonst siehst du beide zur Auswahl.</p>
+      <label class="row" style="gap:8px;align-items:center">Länge des Ausschnitts <select id="mvSec" class="inp">${secs}</select></label>
+      <div id="mvEst" class="mx-cmp"></div>
+      <div class="hint">Datenschutz: Der Ausschnitt wird zum Dienst hochgeladen – nur Mixe, die du hochladen darfst.</div>
+      <label class="row" style="gap:8px;align-items:center"><input type="checkbox" id="mvOk"> Kosten und Hochladen bestätigen</label></div>`;
+  const est = async (body) => {
+    try { p = await call("mix_verify_plan", id, n, p.pid, +$("#mvSec", body).value); } catch (e) { $("#mvEst", body).textContent = String(e.message || e); return; }
+    $("#mvEst", body).innerHTML = p.clip
+      ? `<div>Ausschnitt ${mixTime(p.clip.start)}–${mixTime(p.clip.end)} bei <span translate="no">${esc(p.name)}</span> – geschätzt <b>${p.cost} ${esc(p.unit)}</b>.</div><div class="faint sm">${esc(p.quota)}</div>`
+      : "Keine freie Stelle für diese Länge.";
+  };
+  const opts = await modal({ title: "Treffer nachprüfen", html,
+    buttons: [{ label: "Abbrechen", value: null }, { label: "Nachprüfen", value: "go", primary: true }],
+    onMount: (body) => { body.addEventListener("change", (e) => { if (e.target.id !== "mvOk") est(body); }); est(body); },
+    collect: (body) => {
+      if (!$("#mvOk", body).checked) { toast("Bitte zuerst „Kosten und Hochladen bestätigen“ anhaken."); return false; }
+      return { pid: p.pid, seconds: +$("#mvSec", body).value, confirm: true };
+    } });
+  if (!opts) return;
+  const r = await runTask(call("start_mix_verify", id, n, opts), "Treffer nachprüfen");
+  if (!r) return;
+  const msg = { ok: "Gleicher Titel – der Treffer gilt jetzt als sicher.", diff: "Der zweite Ausschnitt ergibt einen anderen Titel – bitte auswählen.",
+    none: "Der zweite Ausschnitt ergab keinen Treffer." }[r.state] || "";
+  if (msg) toast(msg);
+  await mixesLoad(id);
 }

@@ -515,6 +515,10 @@ under Plugins); nothing is uploaded or downloaded.
   “Confirm costs and upload” starts it. Matches appear with “online · SonoVault” and “not in the library”;
   “Recognised online as ideas” keeps them in a wish list. Spots already checked are not sent again. For your own use
   only – do not publish such tracklists.
+- **Verify uncertain matches (#397, 5.1.0):** online matches below 60 % have a **“Verify …”** button. It sends a second
+  excerpt from the same gap (right next to it, never a spot already checked) – with cost preview and check mark as
+  above. Same track → “verified ✓”, the match counts as certain. Different track → below the row “Second excerpt: …”
+  with **Keep first** / **Use second**. No match → noted.
 - **Gaps from the tracklist (free):** if the analysis has a known tracklist with timestamps (inserted when analysing or
   later with “Insert tracklist …”), TagStudioSX fills every gap with the entry whose time lies in it (at most 60 s next to
   it) – marked “from tracklist”. Only what is left needs online recognition.

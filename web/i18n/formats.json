@@ -1,106 +1,28 @@
 {
-"Gleicher Titel auch in einem anderen Format (ISRC bzw. Künstler, Titel und Länge)": [
-"Same track also in another format (ISRC or artist, title and length)",
-"Glichä Titel au inere andere Format (ISRC oder Künschtler, Titel und Längi)"
-],
-"Titel, die es auch in einem anderen Format gibt": [
-"Tracks that also exist in another format",
-"Titel, wos au inere andere Format git"
-],
-"Titel nur in einem Format": [
-"Tracks in one format only",
-"Titel nur in eim Format"
-],
-"Filter aufheben": [
-"Clear filter",
-"Filter ufhebe"
-],
-"Formate": [
-"Formats",
-"Format"
-],
-"Gleicher Titel auch als {x} geladen – Rechtsklick › Tags auf andere Fassung übertragen …": [
-"Same track also loaded as {x} – right-click › Copy tags to other version …",
-"Glichä Titel au als {x} glade – Rächtsklick › Tags uf anderi Fassig übertrage …"
-],
-"Tags auf andere Fassung übertragen → {x}: {x} …": [
-"Copy tags to other version → {x}: {x} …",
-"Tags uf anderi Fassig übertrage → {x}: {x} …"
-],
-"Nur Titel in mehreren Formaten zeigen": [
-"Show only tracks in several formats",
-"Nur Titel i mehrere Format zeige"
-],
-"übertragen": [
-"copy",
-"übertrage"
-],
-"geht verloren": [
-"will be lost",
-"gaht verlore"
-],
-"({x}) auf": [
-"({x}) to",
-"({x}) uf"
-],
-"({x}). Im Ziel wird nichts gelöscht, das Audio bleibt unverändert; gespeichert wird erst mit {q}, Rückgängig ist möglich.": [
-"({x}). Nothing is deleted in the target, the audio stays unchanged; it is only saved with {q}, undo is possible.",
-"({x}). Im Ziel wird nüüt glöscht, s Audio bliibt unveränderet; gspeicheret wird erscht mit {q}, Rückgängig gaht."
-],
-"{x} Feld(er) sind schon gleich.": [
-"{x} field(s) are already the same.",
-"{x} Fäld(er) sind scho glich."
-],
-"Nicht übertragen (gehören zur Datei bzw. zum Audio, z. B. Serato-Analysen, Wellenform, Beatgrid, Lautheit): {x}": [
-"Not copied (belong to the file or the audio, e.g. Serato analyses, waveform, beatgrid, loudness): {x}",
-"Nöd übertrage (ghöred zur Datei bzw. zum Audio, z. B. Serato-Analyse, Wälleform, Beatgrid, Luutheit): {x}"
-],
-"Felder mit {q} kann {x} nicht speichern.": [
-"{x} cannot store fields marked {q}.",
-"Fälder mit {q} cha {x} nöd speichere."
-],
-"Die Ziel-Datei hat ungespeicherte Änderungen – sie bleiben erhalten.": [
-"The target file has unsaved changes – they are kept.",
-"D Ziel-Datei hät ungspeicheriti Änderige – die bliibed erhalte."
-],
-"Nichts zu übertragen.": [
-"Nothing to copy.",
-"Nüüt zum Übertrage."
-],
-"Tags auf andere Fassung übertragen": [
-"Copy tags to other version",
-"Tags uf anderi Fassig übertrage"
-],
-"Keine Felder ausgewählt.": [
-"No fields selected.",
-"Kei Fälder usgwählt."
-],
-"{x} wird nur gelesen – keine Übertragung möglich.": [
-"{x} is read-only – copying is not possible.",
-"{x} wird nur gläse – kei Übertragig mögli."
-],
-"{x} Feld(er) auf {x} übertragen – noch nicht gespeichert.": [
-"{x} field(s) copied to {x} – not saved yet.",
-"{x} Fäld(er) uf {x} übertrage – nonig gspeicheret."
-],
-"Nichts zu übertragen – die Felder sind schon gleich.": [
-"Nothing to copy – the fields are already the same.",
-"Nüüt zum Übertrage – d Fälder sind scho glich."
-],
-"In mehreren Formaten": [
-"In several formats",
-"I mehrere Format"
-],
-"Serato-Daten in diesem Format – nur lesen, bleiben unverändert erhalten.": [
-"Serato data in this format – read-only, kept unchanged.",
-"Serato-Date i dem Format – nur läse, bliibed unveränderet erhalte."
-],
-"Serato: `----:com.serato.dj:…` wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten": [
-"Serato: `----:com.serato.dj:…` is read (cues, beatgrid, waveform) and kept unchanged",
-"Serato: `----:com.serato.dj:…` wird gläse (Cues, Beatgrid, Wälleform) und bliibt unveränderet erhalte"
-],
-"Serato: `SERATO_…` (Base64) wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten *": [
-"Serato: `SERATO_…` (Base64) is read (cues, beatgrid, waveform) and kept unchanged *",
-"Serato: `SERATO_…` (Base64) wird gläse (Cues, Beatgrid, Wälleform) und bliibt unveränderet erhalte *"
-]
+"Gleicher Titel auch in einem anderen Format (ISRC bzw. Künstler, Titel und Länge)": ["Same track also in another format (ISRC or artist, title and length)", "Glichä Titel au inere andere Format (ISRC oder Künschtler, Titel und Längi)"],
+"Titel, die es auch in einem anderen Format gibt": ["Tracks that also exist in another format", "Titel, wos au inere andere Format git"],
+"Titel nur in einem Format": ["Tracks in one format only", "Titel nur in eim Format"],
+"Filter aufheben": ["Clear filter", "Filter ufhebe"],
+"Formate": ["Formats", "Format"],
+"Gleicher Titel auch als {x} geladen – Rechtsklick › Tags auf andere Fassung übertragen …": ["Same track also loaded as {x} – right-click › Copy tags to other version …", "Glichä Titel au als {x} glade – Rächtsklick › Tags uf anderi Fassig übertrage …"],
+"Tags auf andere Fassung übertragen → {x}: {x} …": ["Copy tags to other version → {x}: {x} …", "Tags uf anderi Fassig übertrage → {x}: {x} …"],
+"Nur Titel in mehreren Formaten zeigen": ["Show only tracks in several formats", "Nur Titel i mehrere Format zeige"],
+"übertragen": ["copy", "übertrage"],
+"geht verloren": ["will be lost", "gaht verlore"],
+"({x}) auf": ["({x}) to", "({x}) uf"],
+"({x}). Im Ziel wird nichts gelöscht, das Audio bleibt unverändert; gespeichert wird erst mit {q}, Rückgängig ist möglich.": ["({x}). Nothing is deleted in the target, the audio stays unchanged; it is only saved with {q}, undo is possible.", "({x}). Im Ziel wird nüüt glöscht, s Audio bliibt unveränderet; gspeicheret wird erscht mit {q}, Rückgängig gaht."],
+"{x} Feld(er) sind schon gleich.": ["{x} field(s) are already the same.", "{x} Fäld(er) sind scho glich."],
+"Nicht übertragen (gehören zur Datei bzw. zum Audio, z. B. Serato-Analysen, Wellenform, Beatgrid, Lautheit): {x}": ["Not copied (belong to the file or the audio, e.g. Serato analyses, waveform, beatgrid, loudness): {x}", "Nöd übertrage (ghöred zur Datei bzw. zum Audio, z. B. Serato-Analyse, Wälleform, Beatgrid, Luutheit): {x}"],
+"Felder mit {q} kann {x} nicht speichern.": ["{x} cannot store fields marked {q}.", "Fälder mit {q} cha {x} nöd speichere."],
+"Die Ziel-Datei hat ungespeicherte Änderungen – sie bleiben erhalten.": ["The target file has unsaved changes – they are kept.", "D Ziel-Datei hät ungspeicheriti Änderige – die bliibed erhalte."],
+"Nichts zu übertragen.": ["Nothing to copy.", "Nüüt zum Übertrage."],
+"Tags auf andere Fassung übertragen": ["Copy tags to other version", "Tags uf anderi Fassig übertrage"],
+"Keine Felder ausgewählt.": ["No fields selected.", "Kei Fälder usgwählt."],
+"{x} wird nur gelesen – keine Übertragung möglich.": ["{x} is read-only – copying is not possible.", "{x} wird nur gläse – kei Übertragig mögli."],
+"{x} Feld(er) auf {x} übertragen – noch nicht gespeichert.": ["{x} field(s) copied to {x} – not saved yet.", "{x} Fäld(er) uf {x} übertrage – nonig gspeicheret."],
+"Nichts zu übertragen – die Felder sind schon gleich.": ["Nothing to copy – the fields are already the same.", "Nüüt zum Übertrage – d Fälder sind scho glich."],
+"In mehreren Formaten": ["In several formats", "I mehrere Format"],
+"Serato-Daten in diesem Format – nur lesen, bleiben unverändert erhalten.": ["Serato data in this format – read-only, kept unchanged.", "Serato-Date i dem Format – nur läse, bliibed unveränderet erhalte."],
+"Serato: `----:com.serato.dj:…` wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten": ["Serato: `----:com.serato.dj:…` is read (cues, beatgrid, waveform) and kept unchanged", "Serato: `----:com.serato.dj:…` wird gläse (Cues, Beatgrid, Wälleform) und bliibt unveränderet erhalte"],
+"Serato: `SERATO_…` (Base64) wird gelesen (Cues, Beatgrid, Wellenform) und bleibt unverändert erhalten *": ["Serato: `SERATO_…` (Base64) is read (cues, beatgrid, waveform) and kept unchanged *", "Serato: `SERATO_…` (Base64) wird gläse (Cues, Beatgrid, Wälleform) und bliibt unveränderet erhalte *"]
 }

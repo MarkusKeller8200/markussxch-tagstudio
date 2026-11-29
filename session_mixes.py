@@ -67,7 +67,9 @@ class MixesMixin:
                           "keylock": r["keylock"], "conf": r["conf"], "sure": r["conf"] >= mixresult.SURE,
                           "also": r.get("also") or [], "edited": r.get("at") is not None,
                           "online": (r.get("online") or {}).get("name", ""), "tl": bool(r.get("tl")),
-                          "linked": r.get("linked", "")})
+                          "linked": r.get("linked", ""),
+                          "verified": r.get("verified", ""), "alt": r.get("alt"),                     # #397
+                          "verify": mixresult.needs_verify(r)})
         dropped = [{"n": n, "artist": r["artist"], "title": r["title"], "start": r["start"], "online": bool(r.get("online"))}
                    for n, r in enumerate(res["rows"]) if r.get("drop")]
         pl = res.get("playlist") or ""
@@ -277,6 +279,57 @@ class MixesMixin:
             return {"ok": True, "found": added, "clips": len(found), "planned": len(clips), "error": error,
                     "name": rec["name"], "mix_open": rid}
         return self._run("mixes", f"Mix-Lücken erkennen ({rec['name']})", job)
+
+    # ------------------------------------------------------------------ #397 unsichere Online-Treffer nachprüfen
+    def mix_verify_plan(self, rid, n, pid="", seconds=0) -> dict:
+        """Kostenvorschau für die Nachprüfung einer Zeile: zweiter Ausschnitt (Stelle) und Kosten – nichts wird hochgeladen."""
+        res = mixresult.load(self._mix_dir(), rid)
+        r = self._mix_row(res, n)
+        if not r.get("online"):
+            raise ValueError("Nur online erkannte Titel lassen sich nachprüfen.")
+        rec = self._mix_recognizer(pid or r["online"]["pid"])
+        secs = int(seconds or rec.get("default") or 30)
+        clip = mixresult.plan_verify(res, n, secs)
+        each = int((rec.get("cost") or {}).get(str(secs), 0) or 0)
+        return {"clip": clip, "seconds": secs, "each": each, "cost": each if clip else 0, "unit": rec.get("unit", ""),
+                "quota": rec.get("quota", ""), "name": rec.get("name", ""), "pid": rec["id"],
+                "seconds_list": rec.get("seconds") or [secs],
+                "row": {"artist": r["artist"], "title": r["title"], "conf": r["conf"], "start": r["start"], "end": r["end"]}}
+
+    def start_mix_verify(self, rid, n, opts=None):
+        """Zweiten Ausschnitt an den Erkennungsdienst senden und das Ergebnis eintragen (sicher / abweichend / kein Treffer)."""
+        o = opts or {}
+        if not o.get("confirm"):
+            return {"ok": False, "error": "Kosten und Hochladen zuerst bestätigen."}
+        d = self._mix_dir()
+        res = mixresult.load(d, rid)
+        if not os.path.isfile(res.get("mix", "")):
+            return {"ok": False, "error": "Die Mix-Datei gibt es nicht mehr am gespeicherten Ort."}
+        try:
+            r = self._mix_row(res, n)
+            rec = self._mix_recognizer(o.get("pid") or (r.get("online") or {}).get("pid") or "")
+        except ValueError as ex:
+            return {"ok": False, "error": str(ex)}
+        secs = int(o.get("seconds") or rec.get("default") or 30)
+        clip = mixresult.plan_verify(res, n, secs)
+        if clip is None:
+            return {"ok": False, "error": "Keine freie Stelle für einen zweiten Ausschnitt in dieser Lücke."}
+        mix, n = res["mix"], int(n)
+
+        def job(cancel, progress):
+            progress(("progress", 0, 1, f"{mixresult.fmt_time(clip['start'])} – {rec['name']}"))
+            hits = self.plugins.recognize(rec["id"], mix, clip["start"], secs, session=self, cancel=cancel)
+            progress(("progress", 1, 1, "fertig"))
+            cur = mixresult.load(d, rid)                  # frisch laden (Änderungen während des Laufs)
+            state = mixresult.apply_verify(cur, n, clip, hits[0] if hits else None)
+            mixresult.save(d, cur)
+            return {"ok": True, "state": state, "name": rec["name"], "mix_open": rid,
+                    "alt": cur["rows"][n].get("alt")}
+        return self._run("mixes", f"Treffer nachprüfen ({rec['name']})", job)
+
+    def mix_verify_pick(self, rid, n, which) -> dict:
+        """Bei abweichender Nachprüfung den bisherigen („first“) oder den zweiten Treffer („alt“) übernehmen."""
+        return self._mix_change(rid, lambda res: mixresult.pick_alt(res, n, which))
 
     # ------------------------------------------------------------------ #394 Tracklist nachträglich
     def mix_set_tracklist(self, rid, text) -> dict:
