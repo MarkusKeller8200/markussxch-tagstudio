@@ -6,6 +6,8 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
 
 ## [Unveröffentlicht]
 
+## [5.0.0] – 2026-11-29
+
 ### Geändert
 
 - **TagStudio heisst jetzt TagStudioSX (5.0.0 „Rebrand“, #461–#469):** neuer Name und Markenauftritt gemäss

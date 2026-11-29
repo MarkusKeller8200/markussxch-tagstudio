@@ -10,8 +10,8 @@ Security fixes are provided for the **latest release** only.
 
 | Version | Unterstützt / Supported |
 | ------- | ----------------------- |
-| 4.16.x  | :white_check_mark:      |
-| < 4.16  | :x:                     |
+| 5.0.x   | :white_check_mark:      |
+| < 5.0   | :x:                     |
 
 ## Sicherheitslücke melden / Reporting a vulnerability
 
