@@ -109,7 +109,7 @@ def page(title: str, body: str, active: str, desc: str, lang: str = "de", extra_
 <header class="top"><div class="in"><a class="brand" href="index.html"><img src="img/icon.png" alt=""><span class="wm" role="img" aria-label="TagStudioSX"><span aria-hidden="true"><span class="v">T</span>ag<span class="o">S</span>tudio<span class="b">SX</span></span></span></a>
 <nav>{links}{other}</nav></div></header>
 {body}
-<footer>TagStudioSX · Developed by <a href="https://markussx.ch">MarKusSXCH</a> · <a href="{GH}">GitHub</a> · <a href="{GH}/blob/main/LICENSE">GNU GPL v3</a> ·
+<footer>TagStudioSX · Developed by <a href="https://markussx.ch"><span class="wm" role="img" aria-label="MarKusSXCH"><span aria-hidden="true"><span class="v">M</span>ar<span class="o">K</span>us<span class="b">SXCH</span></span></span></a> · <a href="{GH}">GitHub</a> · <a href="{GH}/blob/main/LICENSE">GNU GPL v3</a> ·
 <a href="{GH}/issues">Fehler &amp; Ideen</a> · <a href="datenschutz.html">Datenschutz</a> · Diese Seite setzt keine Cookies und lädt nichts von
 fremden Servern.</footer>
 </body></html>
@@ -156,7 +156,7 @@ def landing() -> str:
     body = f"""<main>
 <section class="hero"><img class="logo" src="img/icon.png" alt="">
 <h1><span class="wm" role="img" aria-label="TagStudioSX"><span aria-hidden="true"><span class="v">T</span>ag<span class="o">S</span>tudio<span class="b">SX</span></span></span></h1>
-<p class="sig"><b>Music Management &amp; DJ Library</b> · Developed by <a href="https://markussx.ch/tagstudio"><b>MarKusSXCH</b></a></p>
+<p class="sig"><b>Music Management &amp; DJ Library</b> · Developed by <a href="https://markussx.ch/tagstudio"><span class="wm" role="img" aria-label="MarKusSXCH"><span aria-hidden="true"><span class="v">M</span>ar<span class="o">K</span>us<span class="b">SXCH</span></span></span></a></p>
 <p class="lead">Der Werkzeugkasten für die MP3-Bibliothek von DJs: entdecken, einkaufen, taggen, vergleichen und
 Sets planen – für Windows und macOS. Kostenlos und quelloffen.</p>
 <div class="dl"><a class="btn" id="dlWin" href="{GH}/releases/latest">⬇ Download für Windows</a>

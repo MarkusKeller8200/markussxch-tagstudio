@@ -80,7 +80,7 @@ function helpLicensesHtml(d) {
   const ver = ($("#ver") || {}).textContent || "";
   return `<div class="about-card"><img src="icon.png" alt=""><div>${brandWordmark()}
     <p><b>Music Management & DJ Library</b> · ${esc(ver)}</p>
-    <p class="wm-sig sm">Developed by <b>MarKusSXCH</b> · <a href="#" data-url="https://markussx.ch/tagstudio">markussx.ch ↗</a> ·
+    <p class="wm-sig sm">Developed by ${dachWordmark()} · <a href="#" data-url="https://markussx.ch/tagstudio">markussx.ch ↗</a> ·
     <a href="#" data-url="https://github.com/MarkusKeller8200/markussxch-tagstudio">GitHub ↗</a></p></div></div>
     <h2>Lizenzen und Quellen</h2>
     <p class="muted">TagStudioSX ist freie Software unter der GNU General Public License v3 (oder neuer). Hier stehen alle fremden

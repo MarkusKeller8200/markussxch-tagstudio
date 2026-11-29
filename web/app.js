@@ -48,6 +48,8 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // #462: Wortmarke TagStudioSX nach CI-Manual (T violett · S orange · SX blau); Screenreader lesen das aria-label
+// Dachmarke MarKusSXCH (M violett · K orange · SXCH blau), z. B. in „Developed by MarKusSXCH“
+const dachWordmark = (cls = "") => `<span class="wm ${cls}" role="img" aria-label="MarKusSXCH"><span aria-hidden="true"><span class="wm-v">M</span>ar<span class="wm-o">K</span>us<span class="wm-b">SXCH</span></span></span>`;
 const brandWordmark = (cls = "") => `<span class="wm ${cls}" role="img" aria-label="TagStudioSX"><span aria-hidden="true"><span class="wm-v">T</span>ag<span class="wm-o">S</span>tudio<span class="wm-b">SX</span></span></span>`;
 const fmtN = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, typeof I18N !== "undefined" && I18N.lang === "en" ? "," : "'");
 const IS_MAC = /Mac/.test(navigator.platform);

@@ -555,7 +555,7 @@ def social_preview(br) -> None:
         border:1px solid #2c3542}}</style></head><body>
       <div class="t"><img src="data:image/png;base64,{icon}"><h1><span style="color:#B59AFF">T</span>ag<span style="color:#FF8A00">S</span>tudio<span style="color:#32B8F2">SX</span></h1>
         <p><b style="color:#e8ecf1">Music Management &amp; DJ Library</b><br>Der Werkzeugkasten für die MP3-Bibliothek von DJs</p>
-        <p style="font-size:18px;margin-top:12px">Developed by <b style="color:#e8ecf1">MarKusSXCH</b></p>
+        <p style="font-size:18px;margin-top:12px">Developed by <b style="color:#F2F5F8"><span style="color:#B59AFF">M</span>ar<span style="color:#FF8A00">K</span>us<span style="color:#32B8F2">SXCH</span></b></p>
         <div class="k"><span>Warenkorb</span><span>Tagger</span><span>Vergleich</span><span>DJ-Set</span></div></div>
       <img class="s" src="data:image/png;base64,{shotimg}"></body></html>"""
     pg = br.new_page(viewport={"width": 1280, "height": 640})

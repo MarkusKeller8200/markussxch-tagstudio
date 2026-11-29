@@ -42,7 +42,8 @@ class TestBrand(unittest.TestCase):
             html = fh.read()
         self.assertIn('aria-label="TagStudioSX"', html)
         self.assertIn('<span class="wm-v">T</span>ag<span class="wm-o">S</span>tudio<span class="wm-b">SX</span>', html)
-        self.assertIn("Developed by MarKusSXCH", html)
+        self.assertIn('Developed by <span class="wm" role="img" aria-label="MarKusSXCH"><span aria-hidden="true">'
+                      '<span class="wm-v">M</span>ar<span class="wm-o">K</span>us<span class="wm-b">SXCH</span>', html)
         with open(os.path.join(ROOT, "web", "app.css"), encoding="utf-8") as fh:
             css = fh.read()
         for tok in ("--brand-violet:#7952B3", "--brand-orange:#FF8A00", "--brand-blue:#007EBB",       # CI-Manual § 2

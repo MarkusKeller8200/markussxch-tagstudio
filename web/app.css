@@ -46,6 +46,7 @@ button{cursor:pointer}
 .logo{width:32px;height:32px;flex-shrink:0;display:block}   /* Signet TagStudioSX, Kleinform (#465) */
 .brand-t{display:flex;flex-direction:column;line-height:1.1}
 .brand-k{font-size:11px;color:var(--dim);font-weight:600;margin-top:2px}
+.brand-k .wm{font-weight:700}
 .brand-n{font-size:18px;font-weight:700}
 /* Wortmarke TagStudioSX (#462): Segmente nur Farbe, keine Verläufe/Schatten; Name für Screenreader im aria-label */
 .wm{font-weight:700;letter-spacing:0;color:var(--brand-neutral);white-space:nowrap}
