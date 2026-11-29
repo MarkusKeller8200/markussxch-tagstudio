@@ -8,6 +8,13 @@ Neue Einträge kommen laufend unter **Unveröffentlicht**; `python packaging/rel
 
 ## [5.0.0] – 2026-11-29
 
+### Neu
+
+- **Unterstützen (#472):** Links zu [GitHub Sponsors](https://github.com/sponsors/MarkusKeller8200) und
+  [Ko-fi](https://ko-fi.com/markussxch) unter Hilfe › Lizenzen, in README, Handbuch, Webseite und den Versionshinweisen.
+  Nach jedem Update zeigt TagStudioSX einmal den Hinweis „TagStudioSX unterstützen“ (danach nicht mehr bis zur
+  nächsten Version).
+
 ### Geändert
 
 - **TagStudio heisst jetzt TagStudioSX (5.0.0 „Rebrand“, #461–#469):** neuer Name und Markenauftritt gemäss

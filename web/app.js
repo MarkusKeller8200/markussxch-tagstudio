@@ -48,6 +48,9 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // #462: Wortmarke TagStudioSX nach CI-Manual (T violett · S orange · SX blau); Screenreader lesen das aria-label
+// #472: Unterstützen – GitHub Sponsors und Ko-fi (auch Hilfe › Lizenzen, README, Handbuch, Webseite)
+const DONATE = [["GitHub Sponsors", "https://github.com/sponsors/MarkusKeller8200"], ["Ko-fi", "https://ko-fi.com/markussxch"]];
+const donateLinks = (sep = " · ") => DONATE.map(([n, u]) => `<a href="#" data-url="${u}">${n} ↗</a>`).join(sep);
 // Dachmarke MarKusSXCH (M violett · K orange · SXCH blau), z. B. in „Developed by MarKusSXCH“
 const dachWordmark = (cls = "") => `<span class="wm ${cls}" role="img" aria-label="MarKusSXCH"><span aria-hidden="true"><span class="wm-v">M</span>ar<span class="wm-o">K</span>us<span class="wm-b">SXCH</span></span></span>`;
 const brandWordmark = (cls = "") => `<span class="wm ${cls}" role="img" aria-label="TagStudioSX"><span aria-hidden="true"><span class="wm-v">T</span>ag<span class="wm-o">S</span>tudio<span class="wm-b">SX</span></span></span>`;
@@ -758,6 +761,7 @@ async function init() {
   if (typeof setupInit === "function" && await setupInit(st).catch(() => false)) return;
   // #88: Startseite – mit Pfaden auf der Befehlszeile der Vergleich, sonst die zuletzt benutzte Seite (zuerst: Tagger)
   const last = st.ui && st.ui.module;
+  setTimeout(() => donatePrompt(st).catch(() => {}), 1500);       // #472: einmal je Version
   setModule(st.start_paths.length ? "compare" : (last && last in MODULE_IDS ? last : "tagger"), { start: true });
   if (st.start_paths.length) compare(true);
   // #127, #126, #195: Tagger im Hintergrund einlesen und den Player gleichzeitig fortsetzen – der Player hat Vorrang
@@ -766,6 +770,24 @@ async function init() {
     if (typeof plResume === "function") plResume();
   }, 50);
   if (st.start_paths.length && typeof plResume === "function") plResume();
+}
+
+// #472: Hinweis „TagStudioSX unterstützen“ – einmal je Version; beim Anzeigen gilt er als gesehen (kein Knopf nötig).
+// Nicht beim allerersten Start (Einrichtungsassistent), nicht im Testbetrieb ohne Version.
+async function donatePrompt(st) {
+  const v = String(st.version || "");
+  if (!v || (st.ui && st.ui.donate_seen === v)) return;
+  await call("set_ui", "donate_seen", v);
+  if (st.ui) st.ui.donate_seen = v;
+  if (typeof modalIdle === "function") await modalIdle(60000);
+  await modal({ title: "TagStudioSX unterstützen",
+    html: `<div class="donate"><img src="signet.svg" alt="" width="56" height="56"><div>
+      <p>TagStudioSX ist kostenlos und quelloffen – entwickelt in der Freizeit von ${dachWordmark()}.</p>
+      <p>Wenn dir das Programm hilft, freue ich mich über eine kleine Unterstützung:</p>
+      <p class="donate-links">${donateLinks("")}</p>
+      <p class="muted sm">Dieser Hinweis kommt nur einmal je neuer Version. Die Links stehen auch unter Hilfe › Lizenzen.</p></div></div>`,
+    buttons: [{ label: "Schliessen", value: null, primary: true }],
+    onMount: (b) => { b.addEventListener("click", (e) => { const a = e.target.closest("a[data-url]"); if (a) { e.preventDefault(); call("open_url", a.dataset.url); } }); } });
 }
 
 function fillHistory() {

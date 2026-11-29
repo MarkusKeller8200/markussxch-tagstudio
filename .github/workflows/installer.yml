@@ -266,6 +266,7 @@ jobs:
           mac = bool(glob.glob("assets/*.dmg"))
           print("**Download:** Windows → `TagStudioSX-…-Windows-Setup.exe`"
                 + (" · macOS (Apple-Chip) → `TagStudioSX-…-macOS-Apple-Chip.dmg`" if mac else " (Beta: nur Windows)") + "\n")
+          print("**Unterstützen:** [GitHub Sponsors](https://github.com/sponsors/MarkusKeller8200) · [Ko-fi](https://ko-fi.com/markussxch) – danke!\n")
           if mac:
               print("macOS: signiert und von Apple beglaubigt. Windows: der Installer ist nicht signiert – Windows zeigt evtl. „Der Computer wurde durch Windows geschützt“ → „Weitere Informationen“ → „Trotzdem ausführen“.\n")
           else:

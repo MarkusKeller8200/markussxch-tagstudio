@@ -56,6 +56,9 @@ button{cursor:pointer}
 .about-card .wm{font-size:26px}
 .about-card img{width:64px;height:64px;flex-shrink:0}
 .about-card p{margin:4px 0 0}
+.donate{display:flex;gap:16px;align-items:flex-start}.donate img{flex-shrink:0}.donate p{margin:0 0 8px}
+.donate-links{display:flex;gap:10px;flex-wrap:wrap}
+.donate-links a{display:inline-block;padding:7px 14px;border-radius:var(--r);background:var(--acc);color:var(--acc-fg);font-weight:600;text-decoration:none}
 .nav{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border:0;border-radius:var(--r);background:transparent;color:var(--dim);text-align:left;width:100%}
 .nav:hover{background:var(--raise);color:var(--fg)}
 .nav.active{background:var(--acc-soft);color:var(--acc);font-weight:600}

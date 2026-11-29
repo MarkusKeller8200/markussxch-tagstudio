@@ -57,6 +57,7 @@ UI_KEYS = {"side_w": (int, float), "side_collapsed": bool, "pairs_w": (int, floa
            "col_name": (int, float), "col_ratio": (int, float), "tg_edit_w": (int, float),
            "tg_more_k": (int, float), "tg_col_name": (int, float), "tg_cover_col": bool,
            "module": str,                                    # #88: zuletzt benutzte Seite
+           "donate_seen": str,                               # #472: Version, für die der Unterstützen-Hinweis kam
            "tg_feat_cols": list,                             # #11: Spalten mit Audio-Merkmalen im Tagger
            "tg_more_sort": str,                              # #141: Weitere Felder nach Feld oder Herkunft
            "tg_cols": list,                                  # #152/#154: sichtbare Spalten und Reihenfolge

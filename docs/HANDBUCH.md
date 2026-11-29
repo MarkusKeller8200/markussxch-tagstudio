@@ -1083,6 +1083,9 @@ Zweigen (`feature/…`) und werden nach `main` übernommen, wenn sie fertig sind
 
 ## Fehler melden, Ideen, Sicherheit
 
+- **Unterstützen:** TagStudioSX ist kostenlos und entsteht in der Freizeit. Über [GitHub Sponsors](https://github.com/sponsors/MarkusKeller8200) oder
+  [Ko-fi](https://ko-fi.com/markussxch) kannst du die Entwicklung unterstützen. Die Links stehen auch in der App unter Hilfe › Lizenzen; nach
+  jedem Update erinnert TagStudioSX einmal daran.
 - **Fehler und Wünsche:** als [Issue](https://github.com/MarkusKeller8200/markussxch-tagstudio/issues/new/choose) –
   die Vorlagen „Fehler melden“, „Funktion vorschlagen“ und „Plugin-Idee“ fragen Version, Betriebssystem, Schritte
   und Protokoll (`~/TagStudio/Logs`) gleich mit ab. Oder direkt in der App unter Hilfe › Melden.

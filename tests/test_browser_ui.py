@@ -69,6 +69,8 @@ class UiTest(unittest.TestCase):
                 # #417: kein Update-Popup, das sich zeitabhängig über andere Tests legt (eigener Test: update_popup)
                 if "update_popup" not in self._testMethodName:
                     ui["update_notify"] = False
+                if "donate" not in self._testMethodName:         # #472: Unterstützen-Hinweis nur im eigenen Test
+                    ui.setdefault("web_ui", {})["donate_seen"] = VERSION
                 json.dump({"setup_done": "test", "seen_version": VERSION, "first_steps": False, "snap_hint": False, **ui}, fh)
         self.errors = []
         self.server, self.url = self.start_server()
@@ -331,6 +333,30 @@ class UiTest(unittest.TestCase):
         self.assertTrue(self.until("PL_METRO.next === null || PL_METRO.clk.samples.length < 4", 1))
         self.assertTrue(self.until(f"PL_METRO.next !== null && Math.abs({est} - PLAYER.audio.currentTime) < 0.06", 4))
         pg.evaluate("plMetroStop(); PLAYER.audio.pause()")
+
+    def test_donate_once_per_version(self):
+        """#472: Hinweis „TagStudioSX unterstützen“ einmal je Version, danach gesehen; Links auch unter Hilfe › Lizenzen."""
+        from version import VERSION
+        self.assertTrue(self.cfg_until(lambda c: c.get("web_ui", {}).get("donate_seen") == VERSION))   # Start in setUp
+        self.pg.evaluate("call('set_ui', 'donate_seen', '4.16.0')")                                  # wie nach einem Update
+        self.assertTrue(self.cfg_until(lambda c: c.get("web_ui", {}).get("donate_seen") == "4.16.0"))
+        pg = self.page(close_notes=False)
+        pg.wait_for_selector("#modal .donate", timeout=10000)
+        self.assertIn("unterstützen", pg.inner_text("#mTitle").lower())
+        pg.evaluate("""() => { const o = call; window.__urls = [];
+          window.call = (n, ...a) => { if (n === "open_url") { window.__urls.push(a[0]); return Promise.resolve(true); } return o(n, ...a); }; }""")
+        pg.click('#modal .donate-links a >> nth=1')
+        self.assertEqual(pg.evaluate("window.__urls"), ["https://ko-fi.com/markussxch"])
+        pg.click("#mBtns button >> nth=0")
+        self.assertTrue(self.cfg_until(lambda c: c.get("web_ui", {}).get("donate_seen") == VERSION))
+        pg2 = self.page(close_notes=False)                                # nächster Start: nicht mehr
+        time.sleep(2.5)
+        self.assertFalse(pg2.locator("#modal .donate").count())
+        pg2.click('.nav[data-module="help"]')
+        pg2.click('#helpTabs [data-htab="licenses"]')
+        pg2.wait_for_selector("#helpDoc .about-card")
+        self.assertIn("Ko-fi", pg2.inner_text("#helpDoc .about-card"))
+        self.assertIn("GitHub Sponsors", pg2.inner_text("#helpDoc .about-card"))
 
     def test_help_licenses(self):
         """#176: Hilfe › Lizenzen listet die Fremdkomponenten mit Lizenz und Quelle."""
@@ -4212,7 +4238,7 @@ class UiTest(unittest.TestCase):
         res = mixresult.new(f[0], 600, [
             {"start": 100, "end": 160, "track_start": 90, "path": f[1], "artist": "Test", "title": "Ton 330", "tempo": -2, "conf": 0.94},
             {"start": 300, "end": 330, "artist": "Mara Lind", "title": "Kaltes Glas", "conf": 0.88,
-             "online": {"pid": "sonovault", "name": "SonoVault", "fetched": "2026-10-28"}}], version="1.2")
+             "online": {"pid": "sonovault", "name": "SonoVault", "fetched": time.strftime("%Y-%m-%d")}}], version="1.2")
         mixresult.save(os.path.join(self.home, "TagStudio", "Mixe"), res)
         pg.click('.nav[data-module="mixes"]')
         pg.wait_for_selector("#mxRows tr[data-n]")

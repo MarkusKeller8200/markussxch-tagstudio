@@ -110,7 +110,8 @@ def page(title: str, body: str, active: str, desc: str, lang: str = "de", extra_
 <nav>{links}{other}</nav></div></header>
 {body}
 <footer>TagStudioSX · Developed by <a href="https://markussx.ch"><span class="wm" role="img" aria-label="MarKusSXCH"><span aria-hidden="true"><span class="v">M</span>ar<span class="o">K</span>us<span class="b">SXCH</span></span></span></a> · <a href="{GH}">GitHub</a> · <a href="{GH}/blob/main/LICENSE">GNU GPL v3</a> ·
-<a href="{GH}/issues">Fehler &amp; Ideen</a> · <a href="datenschutz.html">Datenschutz</a> · Diese Seite setzt keine Cookies und lädt nichts von
+<a href="{GH}/issues">Fehler &amp; Ideen</a> · Unterstützen: <a href="https://github.com/sponsors/MarkusKeller8200">GitHub Sponsors</a>,
+<a href="https://ko-fi.com/markussxch">Ko-fi</a> · <a href="datenschutz.html">Datenschutz</a> · Diese Seite setzt keine Cookies und lädt nichts von
 fremden Servern.</footer>
 </body></html>
 """
@@ -162,6 +163,8 @@ Sets planen – für Windows und macOS. Kostenlos und quelloffen.</p>
 <div class="dl"><a class="btn" id="dlWin" href="{GH}/releases/latest">⬇ Download für Windows</a>
 <a class="btn" id="dlMac" href="{GH}/releases/latest">⬇ Download für macOS (Apple-Chip)</a>
 <a class="btn alt" href="handbuch.html">Handbuch lesen</a></div>
+<p class="sig">Kostenlos und in der Freizeit entwickelt – <a href="https://github.com/sponsors/MarkusKeller8200">GitHub Sponsors</a> ·
+<a href="https://ko-fi.com/markussxch">Ko-fi</a></p>
 <div class="ver" id="ver">Neueste Version auf GitHub</div>
 <div class="nums" id="nums"></div></section>
 <div class="shot">{pic("tagger", "Tagger: viele Dateien gemeinsam bearbeiten")}</div>

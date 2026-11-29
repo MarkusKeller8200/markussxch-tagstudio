@@ -27,6 +27,8 @@
   <a href="https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/latest"><img alt="Download for macOS" src="https://img.shields.io/badge/Download-macOS%20(Apple%20silicon)-007EBB?style=for-the-badge&logo=apple&logoColor=white"></a>
   <a href="docs/HANDBUCH.en.md"><img alt="Manual" src="https://img.shields.io/badge/Manual-read-6E7781?style=for-the-badge&logo=readthedocs&logoColor=white"></a>
   <a href="https://youtu.be/f7voXQsTzFE"><img alt="Watch the trailer" src="https://img.shields.io/badge/Trailer-watch-CC0000?style=for-the-badge&logo=youtube&logoColor=white"></a>
+  <a href="https://github.com/sponsors/MarkusKeller8200"><img alt="Support via GitHub Sponsors" src="https://img.shields.io/badge/GitHub%20Sponsors-%E2%99%A5-7952B3?style=for-the-badge&logo=githubsponsors&logoColor=white"></a>
+  <a href="https://ko-fi.com/markussxch"><img alt="Support via Ko-fi" src="https://img.shields.io/badge/Ko--fi-%E2%98%95-FF8A00?style=for-the-badge&logo=kofi&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -120,6 +122,8 @@ system from the “Download” box at the top.
 
 ## Contributing and contact
 
+- **Support:** TagStudioSX is free and built in spare time – you can support development via
+  [GitHub Sponsors](https://github.com/sponsors/MarkusKeller8200) or [Ko-fi](https://ko-fi.com/markussxch). Thank you!
 - **Report bugs, suggest ideas:** [Issues](https://github.com/MarkusKeller8200/markussxch-tagstudio/issues) – or
   directly in TagStudioSX via “Report …”.
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) · **Code of conduct:** [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)

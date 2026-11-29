@@ -957,6 +957,9 @@ the installers for Windows and macOS (betas Windows only).
 
 ## Reporting bugs, ideas, security
 
+- **Support:** TagStudioSX is free and built in spare time. You can support development via
+  [GitHub Sponsors](https://github.com/sponsors/MarkusKeller8200) or [Ko-fi](https://ko-fi.com/markussxch). The links are also in the app under Help › Licenses; after each update
+  TagStudioSX reminds you once.
 - **Bugs and wishes:** as an [issue](https://github.com/MarkusKeller8200/markussxch-tagstudio/issues/new/choose) or
   directly in the app under Help › Report.
 - **Improving translations:** Settings › Appearance › Language → export, edit and import texts; then “Submit own
