@@ -1,6 +1,15 @@
-# MarKusSXCH TagStudio – Projektstand
+# TagStudioSX – Projektstand (bis 4.16: MarKusSXCH TagStudio)
 
-> Stand 2026-11-04 (11:10): Übergabe für einen neuen Chat (docs/UEBERGABE.md › „Start nächster Chat“); CI auf `main`
+> Stand 2026-11-29 (18:05): **v5.0.0 „TagStudioSX“ final veröffentlicht** (Release `v5.0.0`, Windows + macOS
+> beglaubigt, 27 Dateien `TagStudioSX-5.0.0-…`). Meilenstein #35 „5.0.0 – TagStudioSX (Rebrand)“ mit #461–#469 und #472
+> (Unterstützen: GitHub Sponsors/Ko-fi, Hinweis einmal je Version) geschlossen; #439–#441, #445, #457 („GitHub &
+> Webseite“) getestet und geschlossen. markussx.ch: PR #41 zusammengeführt (Version 5.0.0, Unterstützen-Links).
+> Neuer leerer Meilenstein #36 „5.1.0“ – Umfang offen (docs/UEBERGABE.md › „Start 5.1.0“). CI auf `main` grün.
+>
+> Davor 2026-11-09: **4.16.0 Audioformate** veröffentlicht (08.11.); Umbenennung TagStudio → TagStudioSX auf Branch
+> `rebrand/tagstudiosx` umgesetzt (Konzept `docs/KONZEPT-MARKE.md`, Signet J3).
+>
+> Davor 2026-11-04 (11:10): Übergabe für einen neuen Chat (docs/UEBERGABE.md › „Start nächster Chat“); CI auf `main`
 > (`5684856`) grün, Webseite auf Stand 4.15 veröffentlicht. Offen: Beta-Tests #439–#443, #445; #444 bereit.
 >
 > Davor 2026-11-02 (23:45): **Webseite/README auf Stand 4.15** und neue Screenshots 2560 × 1440 (hell/dunkel) im
