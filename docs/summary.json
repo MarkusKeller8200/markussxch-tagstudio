@@ -5,21 +5,21 @@
    "date": "2026-11-29",
    "beta": false,
    "url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/tag/v5.0.0",
-   "win": 1,
-   "mac": 1,
+   "win": 2,
+   "mac": 2,
    "plugins": 23,
-   "total": 2,
+   "total": 4,
    "files": [
     {
      "name": "TagStudioSX-5.0.0-macOS-Apple-Chip.dmg",
-     "count": 1
+     "count": 2
     },
     {
      "name": "TagStudioSX-5.0.0-Windows-Setup.exe",
-     "count": 1
+     "count": 2
     }
    ],
-   "cum_installers": 136,
+   "cum_installers": 138,
    "cum_plugins": 222
   },
   {
@@ -640,10 +640,10 @@
   }
  ],
  "total": {
-  "win": 81,
-  "mac": 55,
+  "win": 82,
+  "mac": 56,
   "plugins": 222,
-  "installers": 136
+  "installers": 138
  },
  "history": {
   "days": [
@@ -850,12 +850,18 @@
     "win": 10,
     "mac": 7,
     "total": 17
+   },
+   {
+    "day": "2026-11-30",
+    "win": 1,
+    "mac": 1,
+    "total": 2
    }
   ],
-  "last7": 19,
+  "last7": 21,
   "last30": 44,
   "since": "2026-10-26"
  },
- "updated": "2026-11-29 18:20 UTC",
+ "updated": "2026-11-30 00:38 UTC",
  "releases_url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases"
 }
