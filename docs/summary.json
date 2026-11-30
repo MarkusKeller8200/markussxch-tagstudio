@@ -6,20 +6,20 @@
    "beta": false,
    "url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/tag/v5.0.0",
    "win": 2,
-   "mac": 2,
+   "mac": 3,
    "plugins": 23,
-   "total": 4,
+   "total": 5,
    "files": [
     {
      "name": "TagStudioSX-5.0.0-macOS-Apple-Chip.dmg",
-     "count": 2
+     "count": 3
     },
     {
      "name": "TagStudioSX-5.0.0-Windows-Setup.exe",
      "count": 2
     }
    ],
-   "cum_installers": 138,
+   "cum_installers": 140,
    "cum_plugins": 222
   },
   {
@@ -41,7 +41,7 @@
      "count": 14
     }
    ],
-   "cum_installers": 134,
+   "cum_installers": 135,
    "cum_plugins": 199
   },
   {
@@ -63,7 +63,7 @@
      "count": 6
     }
    ],
-   "cum_installers": 112,
+   "cum_installers": 113,
    "cum_plugins": 177
   },
   {
@@ -85,7 +85,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 104,
+   "cum_installers": 105,
    "cum_plugins": 172
   },
   {
@@ -107,7 +107,7 @@
      "count": 15
     }
    ],
-   "cum_installers": 99,
+   "cum_installers": 100,
    "cum_plugins": 171
   },
   {
@@ -129,7 +129,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 83,
+   "cum_installers": 84,
    "cum_plugins": 150
   },
   {
@@ -151,7 +151,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 75,
+   "cum_installers": 76,
    "cum_plugins": 98
   },
   {
@@ -173,7 +173,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 68,
+   "cum_installers": 69,
    "cum_plugins": 51
   },
   {
@@ -195,7 +195,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 62,
+   "cum_installers": 63,
    "cum_plugins": 13
   },
   {
@@ -217,7 +217,7 @@
      "count": 2
     }
    ],
-   "cum_installers": 60,
+   "cum_installers": 61,
    "cum_plugins": 12
   },
   {
@@ -239,7 +239,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 57,
+   "cum_installers": 58,
    "cum_plugins": 7
   },
   {
@@ -261,7 +261,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 55,
+   "cum_installers": 56,
    "cum_plugins": 0
   },
   {
@@ -283,7 +283,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 53,
+   "cum_installers": 54,
    "cum_plugins": 0
   },
   {
@@ -305,7 +305,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 51,
+   "cum_installers": 52,
    "cum_plugins": 0
   },
   {
@@ -314,20 +314,20 @@
    "beta": false,
    "url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/tag/v4.4.1",
    "win": 5,
-   "mac": 4,
+   "mac": 5,
    "plugins": 0,
-   "total": 9,
+   "total": 10,
    "files": [
     {
      "name": "TagStudio-4.4.1-macOS-Apple-Chip.dmg",
-     "count": 4
+     "count": 5
     },
     {
      "name": "TagStudio-4.4.1-Windows-Setup.exe",
      "count": 5
     }
    ],
-   "cum_installers": 49,
+   "cum_installers": 50,
    "cum_plugins": 0
   },
   {
@@ -641,9 +641,9 @@
  ],
  "total": {
   "win": 82,
-  "mac": 56,
+  "mac": 58,
   "plugins": 222,
-  "installers": 138
+  "installers": 140
  },
  "history": {
   "days": [
@@ -854,14 +854,14 @@
    {
     "day": "2026-11-30",
     "win": 1,
-    "mac": 1,
-    "total": 2
+    "mac": 3,
+    "total": 4
    }
   ],
-  "last7": 21,
-  "last30": 44,
+  "last7": 23,
+  "last30": 46,
   "since": "2026-10-26"
  },
- "updated": "2026-11-30 10:26 UTC",
+ "updated": "2026-11-30 23:36 UTC",
  "releases_url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases"
 }
