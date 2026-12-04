@@ -6,20 +6,20 @@
    "beta": false,
    "url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/tag/v5.0.0",
    "win": 9,
-   "mac": 3,
+   "mac": 4,
    "plugins": 23,
-   "total": 12,
+   "total": 13,
    "files": [
     {
      "name": "TagStudioSX-5.0.0-macOS-Apple-Chip.dmg",
-     "count": 3
+     "count": 4
     },
     {
      "name": "TagStudioSX-5.0.0-Windows-Setup.exe",
      "count": 9
     }
    ],
-   "cum_installers": 147,
+   "cum_installers": 149,
    "cum_plugins": 222
   },
   {
@@ -41,7 +41,7 @@
      "count": 14
     }
    ],
-   "cum_installers": 135,
+   "cum_installers": 136,
    "cum_plugins": 199
   },
   {
@@ -63,7 +63,7 @@
      "count": 6
     }
    ],
-   "cum_installers": 113,
+   "cum_installers": 114,
    "cum_plugins": 177
   },
   {
@@ -85,7 +85,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 105,
+   "cum_installers": 106,
    "cum_plugins": 172
   },
   {
@@ -107,7 +107,7 @@
      "count": 15
     }
    ],
-   "cum_installers": 100,
+   "cum_installers": 101,
    "cum_plugins": 171
   },
   {
@@ -129,7 +129,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 84,
+   "cum_installers": 85,
    "cum_plugins": 150
   },
   {
@@ -151,7 +151,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 76,
+   "cum_installers": 77,
    "cum_plugins": 98
   },
   {
@@ -173,7 +173,7 @@
      "count": 3
     }
    ],
-   "cum_installers": 69,
+   "cum_installers": 70,
    "cum_plugins": 51
   },
   {
@@ -195,7 +195,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 63,
+   "cum_installers": 64,
    "cum_plugins": 13
   },
   {
@@ -217,7 +217,7 @@
      "count": 2
     }
    ],
-   "cum_installers": 61,
+   "cum_installers": 62,
    "cum_plugins": 12
   },
   {
@@ -239,7 +239,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 58,
+   "cum_installers": 59,
    "cum_plugins": 7
   },
   {
@@ -261,7 +261,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 56,
+   "cum_installers": 57,
    "cum_plugins": 0
   },
   {
@@ -283,7 +283,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 54,
+   "cum_installers": 55,
    "cum_plugins": 0
   },
   {
@@ -305,7 +305,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 52,
+   "cum_installers": 53,
    "cum_plugins": 0
   },
   {
@@ -327,7 +327,7 @@
      "count": 5
     }
    ],
-   "cum_installers": 50,
+   "cum_installers": 51,
    "cum_plugins": 0
   },
   {
@@ -349,7 +349,7 @@
      "count": 6
     }
    ],
-   "cum_installers": 40,
+   "cum_installers": 41,
    "cum_plugins": 0
   },
   {
@@ -371,7 +371,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 31,
+   "cum_installers": 32,
    "cum_plugins": 0
   },
   {
@@ -393,7 +393,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 29,
+   "cum_installers": 30,
    "cum_plugins": 0
   },
   {
@@ -415,7 +415,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 27,
+   "cum_installers": 28,
    "cum_plugins": 0
   },
   {
@@ -437,7 +437,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 24,
+   "cum_installers": 25,
    "cum_plugins": 0
   },
   {
@@ -459,7 +459,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 22,
+   "cum_installers": 23,
    "cum_plugins": 0
   },
   {
@@ -481,7 +481,7 @@
      "count": 2
     }
    ],
-   "cum_installers": 20,
+   "cum_installers": 21,
    "cum_plugins": 0
   },
   {
@@ -503,7 +503,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 17,
+   "cum_installers": 18,
    "cum_plugins": 0
   },
   {
@@ -525,7 +525,7 @@
      "count": 2
     }
    ],
-   "cum_installers": 14,
+   "cum_installers": 15,
    "cum_plugins": 0
   },
   {
@@ -547,7 +547,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 10,
+   "cum_installers": 11,
    "cum_plugins": 0
   },
   {
@@ -569,7 +569,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 8,
+   "cum_installers": 9,
    "cum_plugins": 0
   },
   {
@@ -591,7 +591,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 6,
+   "cum_installers": 7,
    "cum_plugins": 0
   },
   {
@@ -613,7 +613,7 @@
      "count": 1
     }
    ],
-   "cum_installers": 4,
+   "cum_installers": 5,
    "cum_plugins": 0
   },
   {
@@ -622,28 +622,28 @@
    "beta": false,
    "url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases/tag/v3.0.0",
    "win": 1,
-   "mac": 1,
+   "mac": 2,
    "plugins": 0,
-   "total": 2,
+   "total": 3,
    "files": [
     {
      "name": "TagStudio-3.0.0-macOS-Apple-Chip.dmg",
-     "count": 1
+     "count": 2
     },
     {
      "name": "TagStudio-3.0.0-Windows-Setup.exe",
      "count": 1
     }
    ],
-   "cum_installers": 2,
+   "cum_installers": 3,
    "cum_plugins": 0
   }
  ],
  "total": {
   "win": 89,
-  "mac": 58,
+  "mac": 60,
   "plugins": 222,
-  "installers": 147
+  "installers": 149
  },
  "history": {
   "days": [
@@ -874,12 +874,18 @@
     "win": 1,
     "mac": 0,
     "total": 1
+   },
+   {
+    "day": "2026-12-04",
+    "win": 0,
+    "mac": 2,
+    "total": 2
    }
   ],
-  "last7": 30,
-  "last30": 40,
+  "last7": 32,
+  "last30": 42,
   "since": "2026-10-26"
  },
- "updated": "2026-12-03 13:43 UTC",
+ "updated": "2026-12-04 08:40 UTC",
  "releases_url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases"
 }
