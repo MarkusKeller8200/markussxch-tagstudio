@@ -267,7 +267,7 @@ label = "blueprint"
 startseite_geprueft = false
 # Erledigte Einstellungen «von Hand» (Kennungen aus .github/blueprint/von_hand.py, z. B. ["release_immutability",
 # "push_limit"]). Auch durch einen KI-Agenten im eingebauten Browser – nur mit Zustimmung der verantwortlichen Person.
-von_hand_erledigt = []
+von_hand_erledigt = ["startseite", "push_limit", "auto_close_issues", "code_review_limits", "sponsorships", "klassischer_branch_schutz"]   # release_immutability bewusst aus: installer.yml ergänzt bestehende Releases
 
 [einstellungen]
 # Workflow «Einstellungen anwenden»: setzt die Repository-Einstellungen dieser Datei auf GitHub, sobald sie auf main
@@ -287,7 +287,7 @@ workflow = true
 # Meilensteine per Kommentar /milestone … auf einem Admin-Issue verwalten
 milestone_admin = true
 # Nummer des Admin-Issues – wird beim Anwenden automatisch eingetragen (0 = noch nicht angelegt)
-admin_issue = 0
+admin_issue = 481
 # Wer darf Befehle geben? Die Eigentümerin bzw. der Eigentümer (bei Organisationen: deren Owner) immer; zusätzlich
 # diese Konten, sofern Mitglied bzw. Mitwirkende:r, z. B. ["anna-muster"]
 milestone_admins = []
@@ -296,7 +296,7 @@ milestone_admins = []
 erlaubte_actions = "ausgewaehlt"  # «alle», «ausgewaehlt» (GitHub-eigene + verifizierte + Liste) oder «nur_github»
 verifizierte_erlauben = true      # Actions von verifizierten Erstellern (Marketplace-Haken)
 zusaetzlich_erlaubt = []          # weitere Actions, z. B. ["shivammathur/setup-php@*"]
-sha_pinning = "auto"              # Actions nur mit Commit-SHA erlauben; auto: öffentlich an (Workflows des Blueprints sind gepinnt)
+sha_pinning = false               # eigene Workflows nutzen Versions-Tags (actions/checkout@v7); Blueprint-Workflows sind gepinnt
 aufbewahrung_tage = "auto"        # Artefakte/Protokolle; auto: öffentlich 90, privat 30
 fork_freigabe = "all_external_contributors"  # öffentlich: Workflows aus Forks erst nach Freigabe
 oidc_claims = []                  # leer = Standard-Subject; z. B. ["repo", "context"] für Cloud-Anmeldung ohne Schlüssel
@@ -310,7 +310,7 @@ ordner = "site"                   # nicht «docs»: dort liegen Übergabe, Proje
 [sicherheit]
 dependabot_warnungen = true
 dependabot_sicherheitsupdates = true
-code_scanning = "auto"            # CodeQL Standard-Setup; auto: öffentlich an (privat nur mit Advanced Security)
+code_scanning = false             # eigener Workflow codeql.yml; das Standard-Setup würde ihn blockieren
 private_meldungen = true          # öffentlich: «Report a vulnerability» einschalten
 
 [dependabot]
