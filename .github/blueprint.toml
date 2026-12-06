@@ -189,7 +189,7 @@ timeout_minuten = 60
 # Workflow «pruefungen»: Prüfbefehl auf allen Zielsystemen, Fehler als Anmerkungen. Als Pflichtprüfung bzw. für
 # release_nach den Namen «pruefungen» verwenden.
 aktiv = true
-befehl = ""                       # leer = projekt.pruefbefehl
+befehl = "TAGSTUDIO_SECRETS=file python -m unittest discover -s tests -v"   # wie tests.yml: nie gegen den echten Schlüsselbund (#287); leer = projekt.pruefbefehl
 vorbereiten = ""            # z. B. "npm ci", "composer install --no-interaction", "pip install -r requirements.txt"
 betriebssysteme = ["windows-latest", "macos-latest"] # auto: web → ubuntu; desktop → windows + macos; beides → alle drei
 betriebssysteme_beta = []         # bei Vorabversionen nur diese, z. B. ["windows-latest"]; leer = wie oben
