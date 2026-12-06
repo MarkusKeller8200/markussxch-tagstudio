@@ -1,0 +1,90 @@
+name: branch-aufraeumen
+
+# GitHub-Blueprint: löscht nach dem Merge eines Pull Requests seinen Branch. Doppelt die Repo-Einstellung
+# «Automatically delete head branches» (pr_profil, settings.py) ab, falls diese aus ist oder nicht gesetzt werden konnte.
+# Zusätzlich räumt der Ablauf jeden Sonntag liegengebliebene Branches auf; von Hand gestartet zuerst als Probelauf.
+#
+# Gelöscht wird nur ein Branch, dessen Pull Request gemergt ist UND der seither keinen neuen Commit hat (Stand des
+# Branches = Stand beim Merge). Nie gelöscht: Standard-Branch, main, gh-pages, geschützte Branches, Branches mit
+# offenem Pull Request und Branches ohne gemergten Pull Request (offene Arbeit, Konzepte). Releases bleiben als Tags.
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "17 4 * * 0" # sonntags
+  workflow_dispatch:
+    inputs:
+      probelauf:
+        description: "Nur anzeigen, nichts löschen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: branch-aufraeumen
+  cancel-in-progress: false
+
+jobs:
+  aufraeumen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # nach dem Schliessen nur bei Merge und nur für Branches dieses Repos (keine Forks)
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.merged == true &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    steps:
+      - name: Gemergte Branches löschen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PROBELAUF: ${{ inputs.probelauf }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          standard="$(gh api "repos/$repo" --jq .default_branch)"
+          # Erst die Liste festhalten, dann löschen (Löschen verschiebt sonst die Seiten)
+          if [ "$EVENT" = "pull_request" ]; then
+            branches="$HEAD_REF"
+          else
+            branches="$(gh api "repos/$repo/branches?per_page=100" --paginate --jq '.[] | select(.protected | not) | .name')"
+          fi
+          offen="$(gh api "repos/$repo/pulls?state=open&per_page=100" --paginate --jq '.[].head.ref')"
+          geloescht=0
+          for b in $branches; do
+            case "$b" in
+              "$standard"|main|gh-pages) echo "· $b: ausgenommen"; continue ;;
+            esac
+            if grep -qxF -- "$b" <<< "$offen"; then echo "· $b: offener Pull Request – bleibt"; continue; fi
+            # 404 (z. B. weil GitHub den Branch beim Merge schon gelöscht hat) gilt als erledigt
+            if ! info="$(gh api "repos/$repo/branches/$b" --jq '"\(.commit.sha) \(.protected)"' 2>/dev/null)"; then
+              echo "· $b: nicht mehr vorhanden"; continue
+            fi
+            read -r sha geschuetzt <<< "$info"
+            if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then echo "· $b: nicht mehr vorhanden"; continue; fi
+            if [ "$geschuetzt" = "true" ]; then echo "· $b: geschützt – bleibt"; continue; fi
+            # gemergter Pull Request mit genau diesem Stand?
+            pr="$(gh api "repos/$repo/pulls?state=closed&head=${GITHUB_REPOSITORY_OWNER}%3A$b&per_page=100" \
+              --jq "[.[] | select(.merged_at != null and .head.sha == \"$sha\") | .number][0] // empty")"
+            if [ -z "$pr" ]; then
+              echo "· $b: kein gemergter Pull Request mit diesem Stand – bleibt"
+              continue
+            fi
+            if [ "$PROBELAUF" = "true" ]; then
+              echo "○ $b: würde gelöscht (PR #$pr gemergt)"
+            else
+              if gh api -X DELETE "repos/$repo/git/refs/heads/$b" --silent 2>/dev/null; then
+                echo "✓ $b: gelöscht (PR #$pr gemergt)"
+                geloescht=$((geloescht + 1))
+              elif ! gh api "repos/$repo/branches/$b" --silent 2>/dev/null; then
+                echo "· $b: inzwischen schon gelöscht"
+              else
+                echo "::error::$b konnte nicht gelöscht werden"; exit 1
+              fi
+            fi
+          done
+          echo "Gelöscht: $geloescht" >> "$GITHUB_STEP_SUMMARY"

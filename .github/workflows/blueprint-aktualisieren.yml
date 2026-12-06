@@ -1,0 +1,42 @@
+name: Blueprint aktualisieren
+
+# GitHub-Blueprint (#54): wöchentlich prüfen, ob es einen neueren Blueprint-Stand gibt als in .github/blueprint/VERSION,
+# und ihn dann als Pull Request «Blueprint X.Y.Z übernehmen» vorschlagen – mit Release-Notes und Konflikten (im Projekt
+# angepasste Dateien werden nicht überschrieben, sondern im PR aufgeführt). Repository-Einstellungen bleiben bei
+# «Einstellungen anwenden». Token: Secret BLUEPRINT_ADMIN_TOKEN mit zusätzlich «Contents», «Pull requests» und
+# «Workflows» (Read and write) – dann kommen auch Workflow-Dateien mit und die Prüfungen laufen im PR. Ohne Secret
+# arbeitet der GITHUB_TOKEN (ohne Workflow-Dateien; braucht «Allow GitHub Actions to create and approve pull requests»).
+# Ausschalten: [aktualisieren] workflow = false in .github/blueprint.toml. Im Blueprint selbst passiert nichts.
+on:
+  schedule:
+    - cron: "23 5 * * 1" # montags
+  workflow_dispatch:
+    inputs:
+      probelauf:
+        description: "Nur anzeigen, was sich ändern würde"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: blueprint-aktualisieren
+  cancel-in-progress: false
+
+jobs:
+  aktualisieren:
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Neuen Stand vorschlagen
+        env:
+          GH_TOKEN: ${{ secrets.BLUEPRINT_ADMIN_TOKEN || github.token }}
+          BLUEPRINT_WORKFLOWS_SCHREIBEN: ${{ secrets.BLUEPRINT_ADMIN_TOKEN != '' && '1' || '' }}
+          PROBELAUF: ${{ inputs.probelauf && '1' || '' }}
+        run: python3 .github/blueprint/aktualisieren.py
