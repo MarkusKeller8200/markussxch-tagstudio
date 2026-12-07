@@ -3,7 +3,11 @@ name: Konformität prüfen
 # GitHub-Blueprint: monatlich prüfen, ob das Repository die Pflichtregeln erfüllt (About mit Beschreibung, Website und
 # Topics, README/CONTRIBUTING/SECURITY/CODE_OF_CONDUCT, Formulare, Status-Labels und Meilensteine, Versionierung,
 # Umgebungen, KI-Übergabe). Abweichungen kommen in ein Issue «Konformität: Abweichungen von den Blueprint-Vorgaben»,
-# das aktualisiert statt doppelt angelegt und geschlossen wird, sobald alles erfüllt ist.
+# das aktualisiert statt doppelt angelegt und geschlossen wird, sobald alles erfüllt ist. Läuft auch nach dem Merge eines
+# Update-PRs (VERSION geändert) und meldet das Ergebnis an den Blueprint, der seine Seite «Projekte» nachführt (#109):
+# Secret BLUEPRINT_MELDE_TOKEN (fein abgestuft, nur Repository my-github-blueprint, «Contents: Read and write») oder
+# BLUEPRINT_ADMIN_TOKEN, wenn es den Blueprint einschliesst; ohne Zugriff nur ein Hinweis. Private Repositorys melden
+# ohne Namen. Nicht melden: [konformitaet] melden = false.
 # Ausschalten: [konformitaet] workflow = false in .github/blueprint.toml. Im Blueprint selbst passiert nichts.
 on:
   schedule:
@@ -11,7 +15,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [".github/blueprint.toml"]
+    paths: [".github/blueprint.toml", ".github/blueprint/VERSION"]
 
 permissions:
   contents: read
@@ -30,4 +34,5 @@ jobs:
       - name: Pflichtregeln prüfen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/blueprint/konformitaet.py --issue
+          BLUEPRINT_MELDE_TOKEN: ${{ secrets.BLUEPRINT_MELDE_TOKEN || secrets.BLUEPRINT_ADMIN_TOKEN }}
+        run: python3 .github/blueprint/konformitaet.py --issue --melden
