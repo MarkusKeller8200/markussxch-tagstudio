@@ -204,6 +204,7 @@ testausgabe = ""                  # JUnit-XML für die Anmerkungen, z. B. "junit
 timeout_minuten = 30
 nur_doku_ueberspringen = true     # reine Doku-Änderungen ohne Tests (Job «pruefungen» bleibt grün)
 doku_muster = []                  # leer = *.md, docs/**, LICENSE, .github/ISSUE_TEMPLATE/**
+umgebung = {}                     # Umgebungsvariablen für Vorbereiten und Prüfen, z. B. { TAGSTUDIO_SECRETS = "file" } (#92)
 
 [codeql]
 # Workflow «CodeQL erweitert»: Funde zusätzlich als Issues. auto: an, wenn Code Scanning verfügbar ist
@@ -268,6 +269,10 @@ startseite_geprueft = false
 # Erledigte Einstellungen «von Hand» (Kennungen aus .github/blueprint/von_hand.py, z. B. ["release_immutability",
 # "push_limit"]). Auch durch einen KI-Agenten im eingebauten Browser – nur mit Zustimmung der verantwortlichen Person.
 von_hand_erledigt = ["startseite", "push_limit", "auto_close_issues", "code_review_limits", "sponsorships", "klassischer_branch_schutz"]   # release_immutability bewusst aus: installer.yml ergänzt bestehende Releases
+# Nach jeder Prüfung (auch nach dem Merge eines Update-PRs) das Ergebnis an den Blueprint melden, der seine Seite
+# «Projekte» nachführt. Secret BLUEPRINT_MELDE_TOKEN (nur my-github-blueprint, «Contents: Read and write») oder
+# BLUEPRINT_ADMIN_TOKEN mit Zugriff auf den Blueprint; private Repositorys melden ohne Namen.
+melden = true
 
 [einstellungen]
 # Workflow «Einstellungen anwenden»: setzt die Repository-Einstellungen dieser Datei auf GitHub, sobald sie auf main
