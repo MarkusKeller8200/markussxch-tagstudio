@@ -96,8 +96,13 @@ Aus dem GitHub-Blueprint, Details in `docs/GITHUB-ABLAUF.md`.
 - **Release-Freigabe:** `version.py`, Tags und Releases nur nach ausdrücklicher Rückfrage und Bestätigung
   durch Projektverantwortliche:r ändern (`python3 .github/blueprint/release.py set X.Y.Z --commit`). Eine Issue-Freigabe
   ist keine Release-Freigabe. Tag und GitHub-Release legt der Workflow `release.yml` an.
-- **Release abschliessen:** Hat der Release-Meilenstein keine offenen Punkte mehr, im Chat ankündigen, was
-  hineinkommt, und nach Bestätigung das Release erstellen; danach Meilenstein schliessen und den nächsten anlegen.
+- **Release abschliessen:** Eine finale Version erst, wenn alle Issues im Release-Meilenstein geschlossen sind und
+  keines mehr auf `_3 Beta-Test` steht (sonst legt `release.yml` kein Release an; ein eigener
+  Release-Workflow muss dafür `release.py regel-pruefen` und `meilenstein-abschliessen` aufrufen); zum Testen vorher eine Vorabversion
+  `X.Y.Z-beta.N` (nur TEST). Im Chat ankündigen, was hineinkommt, und nach Bestätigung das Release erstellen; den
+  Meilenstein schliesst danach `release.yml` und legt den nächsten an. DEV-Versionen (`release.py dev-version`) nur
+  auf DEV, nie in `version.py`. Die Anwendung zeigt die Stufe als Stempel hinter der Version
+  (`release.py build-info --stufe …`, siehe docs/GITHUB-ABLAUF.md); nur «stabil» ohne Stempel.
   «Release erstellen» heisst: `python3 .github/blueprint/release.py set X.Y.Z --commit` auf einem Branch, PR «Version X.Y.Z», nach dem Merge legt
   `release.yml` Tag und Release an – auch beim ersten Release mit der Startversion. Agenten legen Tags und Releases
   **nie selbst** an (kein `gh release`, kein API-Aufruf; in Cloud-Sitzungen ohnehin gesperrt). Vor dem Release muss die CI

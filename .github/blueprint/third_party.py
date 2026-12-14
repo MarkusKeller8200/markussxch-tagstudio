@@ -35,6 +35,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import formatieren  # noqa: E402  (Markdown/JSON wie Prettier, #91)
+
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / ".github" / "blueprint.toml"
 API = "https://api.github.com"
@@ -70,32 +73,76 @@ def overview_path() -> Path:
     return ROOT / settings().get("lizenzuebersicht", "docs/LIZENZEN.md")
 
 
-VERMARKTEN = {"ja": "✅ ja", "nein": "❌ nein", "prüfen": "❔ prüfen", "": "❔ offen"}
+VERMARKTEN = {"ja": "✅ ja", "bedingungen": "🔶 mit Bedingungen", "nein": "❌ nein", "prüfen": "❔ prüfen", "": "❔ offen"}
+STUFEN = {"frei": "ja", "ja": "ja", "bedingungen": "bedingungen", "nein": "nein", "klaeren": "prüfen", "klären": "prüfen",
+          "prüfen": "prüfen", "pruefen": "prüfen", "": ""}
+LISTE_ANFANG, LISTE_ENDE = "<!-- third-party:liste -->", "<!-- /third-party:liste -->"
 
 
-def lizenzen_md(data: dict, rel: str = "docs/third-party.json") -> str:
-    """Lizenzübersicht (#66) aus der Liste: je Gruppe Komponente, Verwendung, Lizenz und ob das Projekt mit ihr
-    vermarktet werden darf («vermarkten»: ja, nein, prüfen). Erzeugt mit «third_party.py --lizenzen»."""
+def vermarkten(it: dict) -> tuple[str, str]:
+    """(Stufe, Hinweis) aus «vermarkten»: Text (ja, nein, prüfen) oder Objekt {stufe, hinweis} (#93).
+    Stufen: ja (frei), bedingungen, prüfen (klaeren), nein; unbekannte Werte bleiben als Text stehen."""
+    v = it.get("vermarkten", "")
+    if isinstance(v, dict):
+        stufe, hinweis = str(v.get("stufe", "") or "").strip().lower(), str(v.get("hinweis", "") or "").strip()
+    else:
+        stufe, hinweis = str(v or "").strip().lower(), ""
+    return STUFEN.get(stufe, stufe), hinweis
+
+
+def _zelle(text: str) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ").strip()
+
+
+def lizenzen_liste(data: dict, rel: str = "docs/third-party.json") -> str:
+    """Der erzeugte Teil der Lizenzübersicht, zwischen LISTE_ANFANG und LISTE_ENDE."""
     groups = data.get("groups") or GROUPS
-    lines = ["# Lizenzen", "", f"Erzeugt aus `{rel}` mit `python3 .github/blueprint/third_party.py --lizenzen` – nicht von "
-             "Hand bearbeiten. Die Spalte «Vermarkten» sagt, ob ein vermarktetes bzw. kostenpflichtiges Angebot die "
-             "Komponente so einsetzen darf (ja, nein, prüfen).", ""]
+    lines = [LISTE_ANFANG, "", f"Erzeugt aus `{rel}` mit `python3 .github/blueprint/third_party.py --lizenzen`. Die Spalte "
+             "«Vermarkten» sagt, ob ein vermarktetes bzw. kostenpflichtiges Angebot die Komponente so einsetzen darf.", ""]
     items = data.get("items", [])
     for key, title in groups.items():
         rows = [it for it in items if it.get("group") == key]
         if not rows:
             continue
-        lines += [f"## {title}", "", "| Komponente | Verwendung | Lizenz | Vermarkten |", "|---|---|---|---|"]
+        lines += [f"### {title}", "", "| Komponente | Verwendung | Lizenz | Vermarkten |", "| --- | --- | --- | --- |"]
         for it in rows:
-            name = f"[{it['name']}]({it['url']})" if it.get("url") else it.get("name", it.get("id", ""))
-            lines.append(f"| {name} | {it.get('use') or '–'} | {it.get('license') or '–'} | "
-                         f"{VERMARKTEN.get(str(it.get('vermarkten', '')).strip().lower(), it.get('vermarkten'))} |")
+            name = f"[{_zelle(it['name'])}]({it['url']})" if it.get("url") else _zelle(it.get("name", it.get("id", "")))
+            stufe, hinweis = vermarkten(it)
+            zelle = VERMARKTEN.get(stufe, stufe) + (f" – {hinweis}" if hinweis else "")
+            lines.append(f"| {name} | {_zelle(it.get('use') or '–')} | {_zelle(it.get('license') or '–')} | {_zelle(zelle)} |")
         lines.append("")
     offen = [it.get("name", it.get("id")) for it in items if it.get("group") != "app"
-             and str(it.get("vermarkten", "")).strip().lower() not in ("ja", "nein")]
+             and vermarkten(it)[0] not in ("ja", "nein", "bedingungen")]
     if offen:
         lines += [f"**Noch zu klären (Vermarkten):** {', '.join(offen)}", ""]
-    return "\n".join(lines)
+    lines.append(LISTE_ENDE)
+    return formatieren.markdown("\n".join(lines)).rstrip("\n")
+
+
+def lizenzen_md(data: dict, rel: str = "docs/third-party.json", bisher: str | None = None) -> str:
+    """Lizenzübersicht (#66). Neu bzw. bisher ganz erzeugt: Titel und Liste. Eine von Hand geschriebene Übersicht
+    bleibt erhalten (#93): Ersetzt wird nur der markierte Block; fehlt er, wird er am Ende angefügt."""
+    liste = lizenzen_liste(data, rel)
+    if bisher and LISTE_ANFANG in bisher and LISTE_ENDE in bisher:
+        a, e = bisher.index(LISTE_ANFANG), bisher.index(LISTE_ENDE) + len(LISTE_ENDE)
+        return formatieren.markdown(bisher[:a] + liste + bisher[e:])
+    if bisher and bisher.strip() and not _ganz_erzeugt(bisher):
+        return formatieren.markdown(bisher.rstrip() + "\n\n## Komponenten und Lizenzen\n\n" + liste)
+    return formatieren.markdown("# Lizenzen\n\nEigene Einschätzungen (Rechte am Code, Dienste, Vorlagen) gehören hierher; "
+                                "beim Neuerzeugen ersetzt `third_party.py --lizenzen` nur den markierten Block unten.\n\n"
+                                "## Komponenten und Lizenzen\n\n" + liste)
+
+
+def _ganz_erzeugt(text: str) -> bool:
+    """Alte, vollständig erzeugte Fassung (vor #93): darf ganz ersetzt werden."""
+    return "third_party.py --lizenzen` – nicht von Hand bearbeiten" in text
+
+
+def liste_aus(text: str) -> str:
+    """Nur den markierten Block (für den Vergleich «veraltet»)."""
+    if LISTE_ANFANG in text and LISTE_ENDE in text:
+        return text[text.index(LISTE_ANFANG):text.index(LISTE_ENDE) + len(LISTE_ENDE)]
+    return text
 
 
 def _get(url: str, gh: bool = False, raw: bool = False):
@@ -224,8 +271,8 @@ def compare(items: list, fetch=current) -> list:
                 what.append(f"Version {old.get('version') or '–'} → {new.get('version') or '–'}")
             if (old.get("license") or "") != (new.get("license") or ""):
                 what.append(f"Lizenzangabe «{old.get('license') or '–'}» → «{new.get('license') or '–'}»")
-        if what and any(w.startswith("Lizenzangabe") for w in what) and str(it.get("vermarkten", "")).lower() == "ja":
-            what.append("⚠ Vermarkten neu prüfen (bisher «ja»)")
+        if what and any(w.startswith("Lizenzangabe") for w in what) and vermarkten(it)[0] in ("ja", "bedingungen"):
+            what.append(f"⚠ Vermarkten neu prüfen (bisher «{'ja' if vermarkten(it)[0] == 'ja' else 'mit Bedingungen'}»)")
         if what:
             out.append({"id": it["id"], "name": it["name"], "old": old, "new": new, "what": what,
                         "license": it.get("license", ""), "url": it.get("url", "")})
@@ -262,11 +309,8 @@ def report(changes: list, today: str, rel: str, infos: dict | None = None, warni
 
 
 def dump(data: dict) -> str:
-    """Eine Zeile je Eintrag (gut lesbare Diffs)."""
-    head = {k: v for k, v in data.items() if k != "items"}
-    body = ",\n".join("    " + json.dumps(it, ensure_ascii=False) for it in data["items"])
-    lines = json.dumps(head, ensure_ascii=False, indent=2).rstrip("}").rstrip()
-    return f'{lines},\n  "items": [\n{body}\n  ]\n}}\n'
+    """JSON wie Prettier/Oxfmt es ausgeben (#91): 2 Leerzeichen, ein Feld pro Zeile."""
+    return formatieren.json_text(data)
 
 
 def empty(name: str = "", repo: str = "", license_: str = "") -> dict:
@@ -415,8 +459,9 @@ def main(argv: list[str]) -> int:
         if not path.exists():
             print(f"✗ {rel} fehlt – zuerst «third_party.py --erfassen»", file=sys.stderr)
             return 1
-        text = lizenzen_md(json.loads(path.read_text(encoding="utf-8")), rel)
         target = overview_path()
+        text = lizenzen_md(json.loads(path.read_text(encoding="utf-8")), rel,
+                           target.read_text(encoding="utf-8") if target.exists() else None)
         if dry:
             print(text)
         else:
@@ -441,7 +486,7 @@ def main(argv: list[str]) -> int:
     new_warns = [(it, w) for it, w in warns if (it["id"], w) not in known]
     text = report(changes, today, rel, infos, warns)
     ov = overview_path()
-    veraltet = ov.exists() and ov.read_text(encoding="utf-8") != lizenzen_md(data, rel)
+    veraltet = ov.exists() and liste_aus(ov.read_text(encoding="utf-8")) != lizenzen_liste(data, rel)
     if veraltet or not ov.exists():
         text += (f"\n\n- [ ] Lizenzübersicht `{os.path.relpath(ov, ROOT)}` " + ("veraltet" if veraltet else "fehlt")
                  + " – `python3 .github/blueprint/third_party.py --lizenzen` ausführen und committen")

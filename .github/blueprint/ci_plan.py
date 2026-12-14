@@ -15,6 +15,7 @@ import fnmatch
 import itertools
 import json
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -131,8 +132,15 @@ def plan_pruefungen(cfg: dict, ev: dict) -> dict:
     if not befehl:
         out["grund"] = "kein Prüfbefehl ([ci] befehl bzw. projekt.pruefbefehl)"
         return out
+    umgebung = c.get("umgebung", {}) or {}
+    falsch = ["(keine Tabelle)"] if not isinstance(umgebung, dict) else [k for k, v in umgebung.items() if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", str(k))
+              or str(k).upper().startswith("GITHUB_") or "\n" in str(v)]
+    if falsch:
+        return {**out, "fehler": "true", "grund": f"[ci] umgebung: ungültige Einträge {', '.join(map(str, falsch))} "
+                "(Name aus Buchstaben, Ziffern, _; nicht GITHUB_*; Wert einzeilig)"}
     return {
         "aktiv": "true", "grund": "", "matrix": json.dumps({"include": include}),
+        "umgebung": "\n".join(f"{k}={v}" for k, v in umgebung.items()),
         "befehl": befehl, "vorbereiten": c.get("vorbereiten", ""),
         "xvfb": "true" if c.get("virtueller_bildschirm", False) else "false",
         "testausgabe": c.get("testausgabe", ""), "timeout": str(int(c.get("timeout_minuten", 30))),
@@ -206,12 +214,37 @@ def other_codeql_workflows() -> list[str]:
     return hits
 
 
-def default_setup_active() -> bool:
+def _gh_json(path: str, token: str = ""):
+    env = dict(os.environ, GH_TOKEN=token) if token else None
+    r = subprocess.run(["gh", "api", path], capture_output=True, text=True, encoding="utf-8", env=env)
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout or "null")
+    except json.JSONDecodeError:
+        return None
+
+
+def default_setup_active(abfrage=_gh_json) -> bool | None:
+    """Ist das Standard-Setup von CodeQL eingeschaltet? True/False, None = nicht feststellbar (#90).
+
+    Die Einstellung lesen braucht «Administration: read» – der GITHUB_TOKEN hat das nicht. Darum zuerst mit
+    BLUEPRINT_ADMIN_TOKEN (falls als Secret vorhanden), sonst anhand der letzten Analyse: Läufe des Standard-Setups
+    haben den analysis_key «dynamic/github-code-scanning/…» (dafür reicht security-events: read)."""
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     if not repo:
         return False
-    r = subprocess.run(["gh", "api", f"repos/{repo}/code-scanning/default-setup", "--jq", ".state"], capture_output=True, text=True, encoding="utf-8")
-    return r.returncode == 0 and r.stdout.strip() == "configured"
+    admin = os.environ.get("BLUEPRINT_ADMIN_TOKEN", "")
+    for token in ([admin] if admin else []) + [""]:
+        daten = abfrage(f"repos/{repo}/code-scanning/default-setup", token)
+        if isinstance(daten, dict) and daten.get("state"):
+            return daten["state"] == "configured"
+    analysen = abfrage(f"repos/{repo}/code-scanning/analyses?per_page=5", "")
+    if isinstance(analysen, list):
+        if not analysen:
+            return False
+        return str(analysen[0].get("analysis_key", "")).startswith("dynamic/github-code-scanning")
+    return None
 
 
 def plan_codeql(cfg: dict, ev: dict) -> dict:
@@ -233,10 +266,15 @@ def plan_codeql(cfg: dict, ev: dict) -> dict:
     if q.get("nur_doku_ueberspringen", True) and only_docs(changed_files(ev), doc_patterns(cfg, "codeql")):
         out["grund"] = "nur Dokumentation geändert – kein Code zu analysieren"
         return out
-    if default_setup_active():
+    standard = default_setup_active()
+    if standard:
         out["grund"] = ("Standard-Setup von CodeQL ist eingeschaltet – beides zusammen geht nicht. apply.py (vom Blueprint aus) schaltet es um "
                         "(Repository-Einstellungen), oder [codeql] workflow = false")
         return out
+    if standard is None:
+        print("::warning title=CodeQL erweitert::Nicht feststellbar, ob das Standard-Setup eingeschaltet ist (Secret "
+              "BLUEPRINT_ADMIN_TOKEN fehlt, Code Scanning nicht lesbar). Ist es an, scheitert der Upload – dann "
+              "«Einstellungen anwenden» oder [codeql] workflow = false.")
     others = other_codeql_workflows()
     if others and mode == "auto":
         out["grund"] = f"eigener CodeQL-Workflow vorhanden ({', '.join(others)}) – [codeql] workflow = true erzwingt diesen"
