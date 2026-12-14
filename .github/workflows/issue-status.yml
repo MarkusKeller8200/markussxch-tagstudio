@@ -1,0 +1,25 @@
+name: issue-status
+
+# GitHub-Blueprint (#113): beim Schliessen eines Issues die Status-Labels _1 bereit / _2 in Arbeit / _3 Beta-Test
+# entfernen. Als erledigt geschlossen, aber mit offenen Kästchen «- [ ]» → wieder öffnen und kommentieren.
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Status abräumen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/blueprint/issue_status.py

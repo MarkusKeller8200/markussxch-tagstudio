@@ -10,6 +10,8 @@ name: release
 # Release-Dateien ([release_dateien], z. B. Installer einer Desktop-Anwendung): Artefakte der release_nach-Läufe werden
 # angehängt, mit SHA256SUMS.txt und optional VirusTotal-Prüfung. Optional verschwinden nach einer finalen Version die
 # Release-Einträge ihrer Vorabversionen (versionierung.vorabversionen_aufraeumen; Tags bleiben).
+# Release-Regel (#120): eine finale Version erst, wenn ihr Meilenstein «X.Y.Z – …» keine offenen Issues mehr hat und
+# keines auf «_3 Beta-Test» steht; danach Meilenstein schliessen und den nächsten anlegen. DEV-Versionen: nie ein Release.
 on:
   push:
     branches: [main]
@@ -23,6 +25,7 @@ on:
 permissions:
   contents: write
   actions: write # Läufe lesen (release_nach) und Workflows aus nach_release starten
+  issues: write # Release-Regel (#120): Meilenstein prüfen, nach dem Release schliessen und den nächsten anlegen
 
 concurrency:
   group: release

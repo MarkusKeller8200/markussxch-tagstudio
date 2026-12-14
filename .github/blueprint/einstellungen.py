@@ -47,10 +47,8 @@ def problems(cfg: dict) -> list[str]:
     out = []
     if not cfg.get("start", {}).get("erledigt", False):
         out.append("Start-Checkliste noch nicht beantwortet ([start] erledigt = false) – zuerst lokal start.py/apply.py")
-    wf = cfg.get("workflows", {})
-    if wf.get("milestone_admin", True) and int(wf.get("admin_issue", 0) or 0) == 0:
-        out.append("[workflows] admin_issue = 0 – das Admin-Issue zuerst lokal mit apply.py anlegen "
-                   "(die Action könnte die Nummer nicht zurückschreiben und würde es bei jedem Lauf neu anlegen)")
+    # admin_issue = 0 hält den Lauf nicht mehr auf (#92): apply.py sucht ein bestehendes Admin-Issue, legt sonst eines
+    # an und meldet die Nummer zum Eintragen – ein zweites entsteht nicht.
     return out
 
 
