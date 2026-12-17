@@ -952,12 +952,18 @@
     "win": 0,
     "mac": 0,
     "total": 0
+   },
+   {
+    "day": "2026-12-17",
+    "win": 0,
+    "mac": 0,
+    "total": 0
    }
   ],
-  "last7": 1,
+  "last7": 0,
   "last30": 35,
   "since": "2026-10-26"
  },
- "updated": "2026-12-16 21:53 UTC",
+ "updated": "2026-12-17 02:42 UTC",
  "releases_url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases"
 }
