@@ -18,6 +18,22 @@ on:
         description: "Nur anzeigen, nichts löschen"
         type: boolean
         default: true
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
+      probelauf:
+        description: "Nur anzeigen, nichts löschen"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write

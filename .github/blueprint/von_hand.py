@@ -25,7 +25,8 @@ ANLEITUNG = "https://github.com/MarkusKeller8200/my-github-blueprint/blob/main/A
 
 # art: «erledigen» (Empfehlung des Blueprints), «nach Bedarf», «nichts tun»
 # browser: True = im eingebauten Browser umsetzbar (Schalter/Feld auf einer Seite); False = braucht Entscheid oder Datei
-# nur: «oeffentlich» = nur in öffentlichen Repositorys; «copilot» = nur mit [copilot] aktiv
+# nur: «oeffentlich» = nur in öffentlichen Repositorys; «copilot» = nur mit [copilot] aktiv; «renovate» = nur mit
+#      [renovate] pakete
 PUNKTE: list[dict] = [
     {"id": "startseite", "art": "erledigen", "bereich": "About", "browser": True,
      "seite": "https://github.com/{repo}", "ort": "Zahnrad bei «About» → «Include in the home page»",
@@ -53,6 +54,10 @@ PUNKTE: list[dict] = [
      "seite": "https://github.com/{repo}/settings/copilot", "ort": "Copilot",
      "schalter": ["Coding agent", "Recommended allowlist"], "wert": "an",
      "titel": "Copilot: Coding Agent an, Firewall «Recommended allowlist», Umgebung «copilot» für Agent-Secrets"},
+    {"id": "renovate_app", "art": "erledigen", "bereich": "Apps", "browser": True, "nur": "renovate",
+     "seite": "https://github.com/apps/renovate", "ort": "Configure → Repository auswählen",
+     "schalter": ["Only select repositories"], "wert": "Renovate für dieses Repository installiert",
+     "titel": "Renovate-App für dieses Repository installieren ([renovate] pakete, #129)"},
     {"id": "klassischer_branch_schutz", "art": "nichts tun", "bereich": "Branches", "browser": False,
      "seite": "https://github.com/{repo}/settings/rules", "ort": "Branches", "schalter": [], "wert": "keine Regeln",
      "titel": "Branches: keine klassischen Schutzregeln – der Schutz kommt aus den Rulesets"},
@@ -95,6 +100,8 @@ def liste(cfg: dict, repo: str, public: bool, alle: bool = False) -> list[dict]:
         if p.get("nur") == "oeffentlich" and not public:
             continue
         if p.get("nur") == "copilot" and not copilot:
+            continue
+        if p.get("nur") == "renovate" and not [x for x in cfg.get("renovate", {}).get("pakete", []) if str(x).strip()]:
             continue
         q = dict(p, seite=p["seite"].replace("{repo}", repo or "OWNER/REPO"),
                  wert=p["wert"][("oeffentlich" if public else "privat")] if isinstance(p["wert"], dict) else p["wert"],

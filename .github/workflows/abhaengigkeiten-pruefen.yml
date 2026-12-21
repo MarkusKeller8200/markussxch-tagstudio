@@ -1,0 +1,34 @@
+name: abhaengigkeiten-pruefen
+
+# GitHub-Blueprint (#208, Eilweg für Sicherheitsupdates): Abhängigkeiten täglich auf bekannte Lücken prüfen
+# (composer audit, npm audit, pip-audit; audit.py). Ab der Schwelle [sicherheit] audit_schwelle wird der Lauf rot, und
+# GitHub meldet den fehlgeschlagenen Zeitlauf per Mail. Das Protokoll nennt nur Zahlen (öffentliche Repositorys),
+# Einzelheiten: Security → Dependabot. Regel: kritisch und erreichbar → innert 24 Stunden ausgerollt oder vom Netz.
+# Auch bei Pull Requests, die eine Sperrdatei ändern. Ausschalten: [sicherheit] audit = false.
+on:
+  schedule:
+    - cron: "23 4 * * *" # täglich, vor Arbeitsbeginn
+  pull_request:
+    paths:
+      - "**/composer.lock"
+      - "**/package-lock.json"
+      - "**/requirements*.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abhaengigkeiten-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bekannte Lücken
+        run: python3 .github/blueprint/audit.py
