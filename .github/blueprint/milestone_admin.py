@@ -5,6 +5,8 @@ Erlaubte Befehle (ein Befehl pro Kommentar, eine Zeile):
   /milestone create VERSION – Titel
   /milestone close NUMMER
   /milestone reopen NUMMER
+  /milestone move NUMMER [ZIEL]   offene Issues in den Meilenstein ZIEL verschieben (ohne ZIEL: der nächste offene
+                                  Meilenstein mit höherer Version); Issues im Beta-Test bleiben
 
 Berechtigt: die Eigentümerin bzw. der Eigentümer (author_association OWNER – bei Organisationen deren Owner) und
 die Konten in [workflows] milestone_admins der .github/blueprint.toml (Mitglieder bzw. Mitwirkende).
@@ -53,7 +55,27 @@ def authorized(comment: dict, extra: list[str]) -> bool:
     if association == "OWNER":
         return True
     return association in TRUSTED and login in {x.casefold() for x in extra}
-COMMAND_PATTERN = re.compile(r"^/milestone (list|create|close|reopen)(?: (.+))?$")
+COMMAND_PATTERN = re.compile(r"^/milestone (list|create|close|reopen|move)(?: (.+))?$")
+
+# Issues im Beta-Test gehören zur Version, deren Meilenstein sie haben: werden getestet und geschlossen, nicht verschoben
+BETA_LABEL = "_3 Beta-Test"
+VERSION_PATTERN = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+
+
+def version_of(title: str) -> tuple[int, int, int] | None:
+    """Version am Anfang bzw. im Titel eines Meilensteins (z. B. «0.23.0 – Thema»)."""
+    match = VERSION_PATTERN.search(title)
+    return (int(match[1]), int(match[2]), int(match[3])) if match else None
+
+
+def next_milestone(source: dict, milestones: list[dict]) -> dict | None:
+    """Offener Meilenstein mit der kleinsten Version über der des Quell-Meilensteins."""
+    current = version_of(source["title"])
+    if current is None:
+        return None
+    later = [(v, m) for m in milestones if m["state"] == "open" and m["number"] != source["number"]
+             and (v := version_of(m["title"])) is not None and v > current]
+    return min(later, key=lambda pair: pair[0])[1] if later else None
 
 
 def api(method: str, endpoint: str, data: dict | None = None) -> object:
@@ -82,7 +104,7 @@ def parse_command(raw: str) -> tuple[str, str | None]:
         raise ValueError("Bitte genau einen einzeiligen Befehl (höchstens 180 Zeichen).")
     match = COMMAND_PATTERN.fullmatch(raw.strip())
     if not match:
-        raise ValueError("Befehle: /milestone list | create TITEL | close NUMMER | reopen NUMMER")
+        raise ValueError("Befehle: /milestone list | create TITEL | close NUMMER | reopen NUMMER | move NUMMER [ZIEL]")
     operation, argument = match.groups()
     if operation == "list" and argument is not None:
         raise ValueError("Aufruf: /milestone list")
@@ -94,7 +116,56 @@ def parse_command(raw: str) -> tuple[str, str | None]:
         if not argument or not re.fullmatch(r"[1-9][0-9]{0,7}", argument):
             raise ValueError("Aufruf: /milestone close NUMMER bzw. /milestone reopen NUMMER")
         return operation, argument
+    if operation == "move":
+        if not argument or not re.fullmatch(r"[1-9][0-9]{0,7}(?: [1-9][0-9]{0,7})?", argument):
+            raise ValueError("Aufruf: /milestone move NUMMER [ZIEL]")
+        return operation, argument
     return operation, None
+
+
+def move(argument: str, repo: str) -> str:
+    """Offene Issues (ohne Pull Requests und ohne Beta-Test) eines Meilensteins in einen anderen verschieben."""
+    base = f"/repos/{repo}/milestones"
+    parts = argument.split()
+    source = api("GET", f"{base}/{int(parts[0])}")
+    if len(parts) == 2:
+        target = api("GET", f"{base}/{int(parts[1])}")
+        if target["number"] == source["number"]:
+            raise ValueError("Quelle und Ziel sind derselbe Meilenstein.")
+    else:
+        target = next_milestone(source, api("GET", f"{base}?state=open&per_page=100"))
+        if target is None:
+            raise ValueError(f"Kein offener Meilenstein mit höherer Version als «{source['title']}» – "
+                             "zuerst mit /milestone create anlegen oder ZIEL angeben.")
+    if target["state"] != "open":
+        raise ValueError(f"Ziel [#{target['number']} – {target['title']}]({target['html_url']}) ist geschlossen.")
+    moved, kept = [], []
+    page = 1
+    while True:
+        data = api("GET", f"/repos/{repo}/issues?milestone={source['number']}&state=open&per_page=100&page={page}")
+        if not isinstance(data, list):
+            raise RuntimeError("Unerwartete Antwort der GitHub-API (Issues).")
+        for issue in data:
+            if "pull_request" in issue:
+                continue
+            if BETA_LABEL in {label["name"] for label in issue.get("labels", [])}:
+                kept.append(issue)
+            else:
+                moved.append(issue)
+        if len(data) < 100:
+            break
+        page += 1
+        if page > 10:
+            raise RuntimeError("Zu viele Issues im Meilenstein.")
+    for issue in moved:
+        api("PATCH", f"/repos/{repo}/issues/{issue['number']}", {"milestone": target["number"]})
+    lines = [f"{len(moved)} offene Issues von [#{source['number']} – {source['title']}]({source['html_url']}) nach "
+             f"[#{target['number']} – {target['title']}]({target['html_url']}) verschoben"
+             + (": " + ", ".join(f"#{i['number']}" for i in moved) if moved else "") + "."]
+    if kept:
+        numbers = ", ".join(f"#{i['number']}" for i in kept)
+        lines.append(f"Im Beta-Test geblieben (testen und schliessen): {numbers}.")
+    return "\n".join(lines)
 
 
 def execute(operation: str, argument: str | None, repo: str) -> str:
@@ -117,6 +188,8 @@ def execute(operation: str, argument: str | None, repo: str) -> str:
             for m in sorted(found, key=lambda m: m["number"], reverse=True)
         ]
         return "**Meilensteine:**\n" + ("\n".join(lines) if lines else "(keine)")
+    if operation == "move":
+        return move(str(argument), repo)
     if operation == "create":
         title = str(argument)
         existing = api("GET", f"{base}?state=all&per_page=100")

@@ -1,0 +1,66 @@
+name: issue-status
+
+# GitHub-Blueprint (#113): beim Schliessen eines Issues die Status-Labels _1 bereit / _2 in Arbeit / _3 Beta-Test
+# entfernen. Als erledigt geschlossen, aber mit offenen Kästchen «- [ ]» → wieder öffnen und kommentieren.
+# #187: Pull Request mit «Refs #n» geöffnet → _1 bereit wird _2 in Arbeit; gemergt → _2 in Arbeit wird _3 Beta-Test
+# («Teil von #n» bleibt auf _2). Gelesen werden nur Issue-Nummern; Pull Requests aus Forks ändern nichts.
+on:
+  issues:
+    types: [closed]
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review, closed]
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  status:
+    # Pull Requests aus Forks haben nur Leserechte: gar nicht erst starten (#187)
+    if: ${{ !github.event.pull_request || github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+          # Skript aus dem Ziel-Branch, nie aus dem Pull Request selbst (#187)
+          ref: ${{ github.event.pull_request.base.sha || '' }}
+      - name: Blueprint-Skripte aus der Referenz (#165)
+        if: ${{ inputs.blueprint_ref }}
+        env:
+          REF: ${{ inputs.blueprint_ref }}
+          QUELLE: ${{ inputs.blueprint_repo }}
+        run: |
+          set -eu
+          # nur ein voller Commit des Blueprints (vom Aufruf im Standard-Branch gepinnt), nie ein Branch
+          echo "$REF" | grep -Eqx '[0-9a-f]{40}' || { echo "::error::blueprint_ref ist kein Commit"; exit 1; }
+          echo "$QUELLE" | grep -Eqx '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || { echo "::error::blueprint_repo ungültig"; exit 1; }
+          git init -q "$RUNNER_TEMP/blueprint-referenz"
+          git -C "$RUNNER_TEMP/blueprint-referenz" fetch -q --depth 1 "https://github.com/$QUELLE.git" "$REF"
+          git -C "$RUNNER_TEMP/blueprint-referenz" checkout -q FETCH_HEAD -- .github/blueprint
+          mkdir -p .github/blueprint
+          cp "$RUNNER_TEMP"/blueprint-referenz/.github/blueprint/*.py .github/blueprint/
+      - name: Status abräumen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IST_PR: ${{ github.event.pull_request && 'ja' || '' }}
+        run: |
+          # Bringt ein Pull Request diesen Workflow erst mit, kennt das Skript im Ziel-Branch noch keine PRs (#187)
+          if [ -n "$IST_PR" ] && ! grep -q "def pull_request" .github/blueprint/issue_status.py; then
+            echo "Skript im Ziel-Branch noch ohne Pull-Request-Teil – übersprungen"
+            exit 0
+          fi
+          python3 .github/blueprint/issue_status.py

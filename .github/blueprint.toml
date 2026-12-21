@@ -108,6 +108,10 @@ daten = "Personendaten"           # "keine Personendaten", "Personendaten" oder 
 schutzbedarf = "intern"           # "öffentlich", "intern", "vertraulich", "geheim"
 recht = ["DSG"]                   # anwendbares Recht, z. B. ["IDG (Kanton Zürich)"] oder ["DSG"]
 oeffentliches_organ = false       # Anwendung für ein öffentliches Organ (Schule, Gemeinde, Kanton, Bund)
+# Register der Datenschutz-Auflagen ab Personendaten (#199): Auflagen des privacy-reviewer mit Nummer, Schwere und
+# Status. «auto»: docs/DATENSCHUTZ-AUFLAGEN.md, ausser docs/DATENSCHUTZ.md führt schon einen Abschnitt «Register der
+# Datenschutz-Auflagen». Ab «besonders schützenswert» mit Beta-Regel (Einwände vor dem Echtbetrieb erneut aufnehmen).
+register = "auto"                 # oder Pfad, z. B. "docs/DATENSCHUTZ.md"
 
 [issues]
 # Auswahl «Bereich» in den Vorlagen
@@ -163,6 +167,16 @@ nachtragen_datei = ""
 # Nach einer finalen Version die Release-Einträge ihrer Vorabversionen (X.Y.Z-beta.N) samt Dateien entfernen;
 # Tags bleiben. Empfohlen für Desktop-Anwendungen mit Beta-Installern (wie TagStudio).
 vorabversionen_aufraeumen = false
+# Release-Regel (#120): eine finale Version erst, wenn ihr Release-Meilenstein «X.Y.Z – …» existiert, keine offenen
+# Issues mehr hat und keines auf «_3 Beta-Test» steht; danach schliesst release.yml den Meilenstein und legt den
+# nächsten an. Vorabversionen brauchen nur den Meilenstein, DEV-Versionen (X.Y.Z-dev.N) bekommen nie ein Release.
+meilenstein_pflicht = true
+# Workflow, der Tag und Release anlegt (#124): "release.yml" = Workflow des Blueprints. Legt das Projekt Releases mit
+# einem eigenen Workflow an (z. B. "installer.yml", der Installer baut und das Release selbst erstellt), hier dessen
+# Datei nennen: release.yml kommt dann nicht ins Projekt (vorhanden = Ballast), und der eigene Workflow ruft für die
+# Release-Regel «release.py regel-pruefen X.Y.Z» vor und «release.py meilenstein-abschliessen X.Y.Z» nach dem Release
+# auf (siehe docs/GITHUB-ABLAUF.md). release_befehl oben auf den eigenen Befehl setzen.
+release_workflow = "release.yml"
 
 [release_dateien]
 # Dateien am Release, vor allem Installer von Desktop-Anwendungen. Ein Workflow aus versionierung.release_nach lädt
@@ -204,6 +218,11 @@ testausgabe = ""                  # JUnit-XML für die Anmerkungen, z. B. "junit
 timeout_minuten = 30
 nur_doku_ueberspringen = true     # reine Doku-Änderungen ohne Tests (Job «pruefungen» bleibt grün)
 doku_muster = []                  # leer = *.md, docs/**, LICENSE, .github/ISSUE_TEMPLATE/**
+umgebung = {}                     # Umgebungsvariablen für Vorbereiten und Prüfen, z. B. { TAGSTUDIO_SECRETS = "file" } (#92)
+entwurf_schnell = true            # Entwurfs-PR: nur erstes System bzw. befehl_entwurf; alles bei «Bereit zur Prüfung» (#201)
+betriebssysteme_pr = []           # im Pull Request nur diese, z. B. ["ubuntu-latest"]; alle auf main (#203); leer = alle
+alle_systeme_bei = []             # … ausser diese Dateien sind geändert, z. B. ["scripts/**", "*.ps1"]
+befehl_entwurf = ""               # schneller Prüfbefehl für Entwürfe, z. B. "composer test -- --exclude-group=langsam"; leer = befehl
 
 [codeql]
 # Workflow «CodeQL erweitert»: Funde zusätzlich als Issues. auto: an, wenn Code Scanning verfügbar ist
@@ -217,6 +236,8 @@ bau_befehl = ""                   # nur für build_modus «manual»
 runner = {}                       # z. B. { "csharp" = "windows-latest" } (Swift läuft immer auf macOS)
 nur_doku_ueberspringen = true     # PRs/Pushes nur mit Doku: keine Analyse (Job «plan» bleibt grün); Zeitplan prüft weiter alles
 doku_muster = []                  # leer = ci.doku_muster bzw. *.md, docs/**, LICENSE, .github/ISSUE_TEMPLATE/**
+nur_bei_code = true               # PR/Push ohne Code- oder Workflow-Datei: keine Analyse (#201); main und wöchentlich prüfen
+entwurf_ueberspringen = true      # Entwurfs-PR: CodeQL erst bei «Bereit zur Prüfung» (#201)
 
 [fremdkomponenten]
 # Monatliche Prüfung der verwendeten Bibliotheken, Werkzeuge und Dienste (neue Version, Lizenzwechsel, archiviert).
@@ -247,6 +268,19 @@ ohne_rollen = []                  # Rollen weglassen, z. B. ["ui-designer"] für
 # benannte Subagents starten dann als Teammates. CLAUDE.md erhält den Abschnitt «Entwicklungsteam» mit den Regeln.
 agent_team = false
 regeln = ["Kern nur mit der Standardbibliothek; Pakete nur optional bzw. in Plugins mit eigener Umgebung", "Nichtziel: keine Live-DJ-Mixing-Software", "Nichtziel: keine vollwertige DAW", "Nichtziel: kein automatischer Kauf", "Nichtziel: keine Datenmigration ohne Rückfall"] # eigene Leitplanken für AGENTS.md, z. B. ["Keine neue Pflicht-Abhängigkeit im Kern"]
+# Abschnitt «Arbeitsweise» in CLAUDE.md: Grundsätze (Konzepte, Datenschutz, Bedienbarkeit, Geschwindigkeit,
+# Wartbarkeit), Tokenkosten, Rückfragen als Kachel mit Empfehlung und «Eigener Text», Issues erst nach Freigabe.
+# apply.py bzw. der Update-PR führt ihn zwischen den Marken «blueprint:arbeitsweise» nach.
+arbeitsweise = true
+# Architektur-Repository (owner/name, #167): Will das Projekt vom Konzept abweichen, läuft das immer über dieses
+# Repository (Issue bzw. Entscheid dort). Mit Eintrag: Regel in AGENTS.md und Punkt in der PR-Vorlage. Leer = keine.
+architektur_repo = ""
+# Gemeinsame Skills (#167) aus einem anderen Repository, z. B. einer Registry: «owner/name» bzw. «owner/name@ref»
+# (Skills dort in .claude/skills/<name>/). Auswahl in skills_gemeinsam, leer = alle. apply.py und der Update-PR holen
+# den aktuellen Stand nach .claude/skills/; geändert werden sie nur in der Quelle. Der Skill «github-ablauf» mit den
+# Abläufen aus AGENTS.md kommt immer.
+skills_quelle = ""
+skills_gemeinsam = []
 
 [betrieb]
 # Trennung von Entwicklung, Test und Produktion (Start-Checkliste: Frage «Umgebungen»).
@@ -268,6 +302,19 @@ startseite_geprueft = false
 # Erledigte Einstellungen «von Hand» (Kennungen aus .github/blueprint/von_hand.py, z. B. ["release_immutability",
 # "push_limit"]). Auch durch einen KI-Agenten im eingebauten Browser – nur mit Zustimmung der verantwortlichen Person.
 von_hand_erledigt = ["startseite", "push_limit", "auto_close_issues", "code_review_limits", "sponsorships", "klassischer_branch_schutz"]   # release_immutability bewusst aus: installer.yml ergänzt bestehende Releases
+# Nach jeder Prüfung (auch nach dem Merge eines Update-PRs) das Ergebnis an den Blueprint melden, der seine Seite
+# «Projekte» nachführt. Secret BLUEPRINT_MELDE_TOKEN (nur my-github-blueprint, «Contents: Read and write») oder
+# BLUEPRINT_ADMIN_TOKEN mit Zugriff auf den Blueprint; private Repositorys melden ohne Namen.
+melden = true
+# Bewusste Abweichungen mit Begründung (#169): Kennung aus von_hand.py oder Einstellung «abschnitt.schluessel» →
+# Begründung. Erscheinen auf der Seite «Repository-Einstellungen» als bewusste Ausnahme; ein Schalter «von Hand» gilt
+# dann nicht mehr als offen. Z. B. { release_immutability = "Beta-Installer werden ersetzt", "actions.sha_pinning" = "…" }
+abweichungen = {}
+# Prüfprofil (#198): «eduksx-modul» prüft zusätzlich «Sitemap vorhanden» (Seite /sitemap und Vollständigkeitstest,
+# EduKSX-Architektur KONZEPT-MODULVORLAGE §4.5); Module ohne routes/web.php (z. B. Core) sind ausgenommen, sonst
+# Ausnahme mit Begründung in abweichungen { sitemap = "…" }. «auto»: eduksx-modul, wenn [agenten] architektur_repo
+# auf EduKSX-Architektur zeigt; "" = kein Profil.
+profil = "auto"
 
 [einstellungen]
 # Workflow «Einstellungen anwenden»: setzt die Repository-Einstellungen dieser Datei auf GitHub, sobald sie auf main
@@ -282,6 +329,17 @@ blueprint = ""                    # Quelle des Blueprints (owner/name), leer = M
 # vorschlagen (Release-Notes, Konflikte bei im Projekt angepassten Dateien). Token: BLUEPRINT_ADMIN_TOKEN zusätzlich mit
 # «Contents», «Pull requests» und «Workflows» (Read and write), sonst ohne Workflow-Dateien.
 workflow = true
+# Kanal (#120): «stabil» = nur finale Blueprint-Versionen; «beta» = auch Vorabversionen X.Y.Z-beta.N (nur für ein
+# Testprojekt, Beta gehört auf TEST, nie in alle Projekte).
+kanal = "stabil"
+# Eigene Dateien (#139): Blueprint-Dateien, die das Projekt bewusst selbst pflegt (z. B. nach einem Konflikt von Hand
+# zusammengeführt). Updates ersetzen sie nicht und melden sie nicht als offen, nur als Hinweis im Update-PR.
+eigene_dateien = []               # z. B. [".github/workflows/pruefungen.yml"]
+# Workflows als Referenz statt Kopie (#165): «kopie» (Standard) legt die Workflows des Blueprints ins Projekt;
+# «referenz» legt je Workflow nur einen kurzen Aufruf an (uses: …/my-github-blueprint/.github/workflows/x.yml@Commit),
+# der die Skripte aus demselben Blueprint-Commit holt. Der Update-PR setzt nur noch den Commit. Ausgenommen sind
+# pruefungen.yml und blueprint-aktualisieren.yml (bleiben Kopien). Zuerst in einem Projekt ausprobieren.
+workflows_als = "kopie"
 
 [workflows]
 # Meilensteine per Kommentar /milestone … auf einem Admin-Issue verwalten
@@ -306,12 +364,21 @@ oidc_claims = []                  # leer = Standard-Subject; z. B. ["repo", "con
 # legt apply.py eine einfache Projektseite an. Achtung: auch die Seite eines privaten Repositorys ist öffentlich.
 aktiv = false                      # GitHub Pages über Workflow pages.yml
 ordner = "site"                   # nicht «docs»: dort liegen Übergabe, Projektstand und Datenschutz (würden öffentlich)
+# Unterseite «Repository-Einstellungen» (einstellungen.html, #169): Einstellungen nach den Blueprint-Vorgaben, bewusste
+# Ausnahmen und offene Abweichungen; pages.yml erzeugt sie bei jedem Deploy, nach Änderungen an dieser Datei bzw. einem
+# Update und monatlich. Die Seite ist öffentlich, auch bei privaten Repositorys. false = keine Seite.
+einstellungen = true
 
 [sicherheit]
 dependabot_warnungen = true
 dependabot_sicherheitsupdates = true
 code_scanning = false             # eigener Workflow codeql.yml; das Standard-Setup würde ihn blockieren
 private_meldungen = true          # öffentlich: «Report a vulnerability» einschalten
+# Täglich bekannte Lücken in Abhängigkeiten prüfen (#208): composer.lock, package-lock.json, requirements*.txt.
+# Workflow abhaengigkeiten-pruefen.yml wird ab der Schwelle rot (GitHub meldet es per Mail); das Protokoll nennt nur
+# Zahlen. Regel: kritisch und erreichbar → innert 24 Stunden ausgerollt oder vom Netz (docs/GITHUB-ABLAUF.md).
+audit = true
+audit_schwelle = "high"           # low, moderate, high oder critical
 
 [dependabot]
 oekosysteme = ["github-actions", "pip", "npm"] # z. B. ["github-actions", "composer", "npm", "pip", "docker"]
@@ -418,3 +485,49 @@ platzhalter = false
 # url = "https://example.org/github-hook"
 # ereignisse = ["issues", "pull_request", "release"]
 # secret_env = "WEBHOOK_SECRET"
+
+[test_ausrollen]
+# Optional (#155): Test-Stacks auf einem eigenen Server mit Komodo nach dem Push eines Test-Images sofort ausrollen.
+# Erzeugt den wiederverwendbaren Workflow test-ausrollen.yml; eigene Workflows rufen ihn nach dem Push auf
+# (uses: ./.github/workflows/test-ausrollen.yml). apply.py legt die Umgebung «test» (nur main) mit den Variablen
+# KOMODO_URL und KOMODO_TEST_STACKS an. Das Secret KOMODO_WEBHOOK_SECRET (Umgebung «test») setzt nur die
+# Eigentümerin bzw. der Eigentümer; fehlt es, endet der Job grün mit Hinweis. Nur Stacks mit «-test» im Namen.
+aktiv = false
+url = ""                          # Adresse von Komodo, z. B. "https://komodo.example.ch" (nur https)
+stacks = []                       # Namen bzw. IDs der Test-Stacks, z. B. ["projekt-test-app"]
+branch = "main"                   # Branch, den die Stacks in Komodo erwarten (Feld «ref» der Webhook-Nachricht)
+
+[container]
+# Container-Images (#166): Workflow container.yml baut je Modul ein Image, pusht es nach ghcr.io, signiert es mit cosign
+# (ohne Schlüssel, über OIDC) und hängt einen Herkunftsnachweis an; Pull Requests bauen nur und prüfen, dass das Image
+# nicht als root läuft. Ein Image je Modul bleibt das Konzept; gemeinsam ist das Basis-Image.
+aktiv = false
+# Dieses Repository baut das gemeinsame Basis-Image: apply.py legt docker/basis/ an (Dockerfile mit eigenem Benutzer
+# «app», Healthcheck, Entrypoint für web, worker, scheduler) → ghcr.io/<owner>/<repo>-basis. Andere Projekte bauen mit
+# «FROM ghcr.io/<owner>/<repo>-basis@sha256:…» darauf auf und setzen nur WEB_BEFEHL, WORKER_BEFEHL, SCHEDULER_BEFEHL.
+basis = false
+# Module, z. B. [{ name = "web", dockerfile = "Dockerfile", kontext = "." }] → ghcr.io/<owner>/<repo>-web
+images = []
+signieren = true                  # cosign-Signatur und Herkunftsnachweis bei jedem Push (nicht bei Pull Requests)
+
+[paket_releases]
+# Pakete, die das Projekt als Datei aus einem GitHub-Release bezieht (Adresse …/releases/download/vX.Y.Z/…tgz in
+# package.json). Dependabot erkennt sie nicht; der Workflow «Pakete aus Releases» prüft täglich das neueste Release und
+# schlägt eine neuere Version als PR vor (CHANGELOG-Einträge, «**Übernahme nötig**» oben). Leer = Workflow nicht
+# einrichten. «kennung»: Präfix der Baustein-Kennungen im CHANGELOG des Pakets (z. B. "EDX-UI"); Einträge, deren
+# Kennung im eigenen Code vorkommt, werden im PR hervorgehoben. Seit #188 auch für Pakete aus der npm-Registry
+# ("@eduksx/ui": "^1.2.3"): gleiche PRs, vorgeschlagen wird erst, was auf npm abrufbar ist; Dependabot lässt die Pakete
+# dieser Liste aus. «ordner» (#192, optional): package.json liegt in einem Unterordner, z. B. "testplattform-dev";
+# für dasselbe Paket in mehreren Ordnern je einen Eintrag. Geändert wird nur der Abschnitt, aus dem die Angabe stammt;
+# peerDependencies bleiben (#195).
+# Beispiel: pakete = [{ name = "@eduksx/ui", repo = "MarkusKeller8200/EduKSX-UI", kennung = "EDX-UI" }]
+pakete = []
+
+[renovate]
+# Renovate für interne Pakete aus eigenen Repositorys (#129), z. B. eduksx/core als vcs-Eintrag in composer.json, für
+# die Dependabot keine Update-PRs anlegt. Leer = nichts. Mit Einträgen entsteht renovate.json (nur diese Pakete,
+# Label «abhaengigkeiten», kein Automerge), und dependabot.yml nimmt sie per «ignore» aus (keine doppelten PRs).
+# Voraussetzung: Renovate-GitHub-App für das Repository installieren (von Hand, Kennung renovate_app). Bei Composer
+# braucht der vcs-Eintrag in composer.json den Paketnamen («"name": "eduksx/core"»).
+pakete = []                       # z. B. ["eduksx/core"] oder ["@eduksx/ui"]
+intervall = "weekly"              # "daily", "weekly" oder "monthly"
