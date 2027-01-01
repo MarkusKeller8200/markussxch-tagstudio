@@ -648,12 +648,6 @@
  "history": {
   "days": [
    {
-    "day": "2026-11-02",
-    "win": 5,
-    "mac": 4,
-    "total": 9
-   },
-   {
     "day": "2026-11-03",
     "win": 3,
     "mac": 0,
@@ -1006,12 +1000,18 @@
     "win": 0,
     "mac": 0,
     "total": 0
+   },
+   {
+    "day": "2027-01-01",
+    "win": 0,
+    "mac": 0,
+    "total": 0
    }
   ],
-  "last7": 2,
-  "last30": 17,
+  "last7": 1,
+  "last30": 11,
   "since": "2026-10-26"
  },
- "updated": "2026-12-31 22:04 UTC",
+ "updated": "2027-01-01 03:03 UTC",
  "releases_url": "https://github.com/MarkusKeller8200/markussxch-tagstudio/releases"
 }
