@@ -1,0 +1,9 @@
+# Zugelassene Werkzeuge Dritter für KI-Agenten (GitHub-Blueprint, #219, Regel KW8): MCP-Server und Erweiterungen, die in
+# einem Repository eingetragen sein dürfen (.mcp.json, .vscode/mcp.json, .cursor/mcp.json). «Konformität prüfen» meldet
+# jeden Server, der weder hier noch in [agenten] werkzeuge_zusatz des Projekts steht, und jeden ohne feste Version.
+# Nicht hinein gehört ein Werkzeug mit Zugriff auf Produktion oder Personendaten. Aufnahme nur durch die verantwortliche
+# Person. Beispiel:
+#   [[werkzeug]]
+#   name = "playwright"                       # Name des Servers in der MCP-Einstellung
+#   version = "1.2.3"                         # feste Version, muss dort im Aufruf stehen
+#   zweck = "Oberfläche im Browser testen"

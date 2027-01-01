@@ -1,0 +1,43 @@
+name: blueprint-mergen
+
+# GitHub-Blueprint (#269): mergt den Update-PR «Blueprint X.Y.Z übernehmen», wenn alle Prüfungen grün sind und nichts von
+# Hand zu klären ist; sonst bleibt er offen. Nur finale Versionen. Die Regeln stehen in .github/blueprint/update_mergen.py.
+# Abschalten: [aktualisieren] auto_merge = false. Läuft nach «Blueprint aktualisieren» (montags) mehrmals, weil die
+# Prüfungen Zeit brauchen. Mergen braucht BLUEPRINT_ADMIN_TOKEN; gelesen wird mit dem GITHUB_TOKEN.
+on:
+  schedule:
+    - cron: "51 9,17 * * 1" # montags
+    - cron: "51 7 * * 2,4" # dienstags und donnerstags
+  workflow_dispatch:
+    inputs:
+      probelauf:
+        description: "Nur anzeigen, nichts mergen"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+  checks: read
+  statuses: read
+
+concurrency:
+  group: blueprint-mergen
+  cancel-in-progress: false
+
+jobs:
+  mergen:
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Update-PR mergen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_TOKEN: ${{ secrets.BLUEPRINT_ADMIN_TOKEN }}
+          PROBELAUF: ${{ inputs.probelauf && '1' || '' }}
+        run: python3 .github/blueprint/update_mergen.py
