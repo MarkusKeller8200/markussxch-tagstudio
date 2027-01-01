@@ -328,8 +328,9 @@ REL = {"id": 8, "title": "Nachtfahrt EP", "artist": {"id": 1, "name": "Mara Lind
        "release_date": "2021-05-14", "catalog_no": "POL042", "editions": [], "edition": None,
        "tracks": [dict(SV_N, disc_number=1, track_number=1, releases=None),
                   dict(SV_TRACK, disc_number=1, track_number=2, releases=None)]}
+NEU = time.strftime("%Y-%m-%d", time.localtime(time.time() - 10 * 86400))   # immer innerhalb von „days“ (60)
 BROWSE = {"results": [dict(SV_TRACK, id=901, title="Frisch (Extended Mix)", releases=[{"title": "Frisch", "label": {"name": "Polar Records"},
-                                                                                      "release_date": "2026-10-25"}]),
+                                                                                      "release_date": NEU}]),
                       dict(SV_TRACK, id=902, title="Alt", releases=[{"title": "Alt", "release_date": "2019-01-01"}])]}
 
 
