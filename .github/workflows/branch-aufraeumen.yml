@@ -4,9 +4,13 @@ name: branch-aufraeumen
 # «Automatically delete head branches» (pr_profil, settings.py) ab, falls diese aus ist oder nicht gesetzt werden konnte.
 # Zusätzlich räumt der Ablauf jeden Sonntag liegengebliebene Branches auf; von Hand gestartet zuerst als Probelauf.
 #
-# Gelöscht wird nur ein Branch, dessen Pull Request gemergt ist UND der seither keinen neuen Commit hat (Stand des
-# Branches = Stand beim Merge). Nie gelöscht: Standard-Branch, main, gh-pages, geschützte Branches, Branches mit
-# offenem Pull Request und Branches ohne gemergten Pull Request (offene Arbeit, Konzepte). Releases bleiben als Tags.
+# Gelöscht wird ein Branch nur, wenn er seit dem Pull Request keinen neuen Commit hat (Stand des Branches = Stand des PR):
+# - Pull Request gemergt (auch unter einem anderen Branch-Namen, #259): sofort
+# - Pull Request ohne Merge geschlossen (#259): sonntags bzw. von Hand, frühestens 7 Tage nach dem Schliessen. Der Stand
+#   bleibt im Pull Request erhalten («Restore branch»).
+# Nie gelöscht: Standard-Branch, main, gh-pages, geschützte Branches, Branches mit offenem Pull Request (auch als dessen
+# Ziel), Branches ohne Pull Request (offene Arbeit, Konzepte) und «blueprint/X.Y.Z», solange X.Y.Z neuer ist als der
+# eigene Blueprint-Stand: daran erkennt aktualisieren.py einen abgelehnten Vorschlag. Releases bleiben als Tags.
 on:
   pull_request:
     types: [closed]
@@ -17,6 +21,22 @@ on:
       probelauf:
         description: "Nur anzeigen, nichts löschen"
         type: boolean
+        default: true
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
+      probelauf:
+        description: "Nur anzeigen, nichts löschen"
+        type: boolean
+        required: false
         default: true
 
 permissions:
@@ -37,7 +57,7 @@ jobs:
       (github.event.pull_request.merged == true &&
        github.event.pull_request.head.repo.full_name == github.repository)
     steps:
-      - name: Gemergte Branches löschen
+      - name: Erledigte Branches löschen
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
@@ -53,7 +73,12 @@ jobs:
           else
             branches="$(gh api "repos/$repo/branches?per_page=100" --paginate --jq '.[] | select(.protected | not) | .name')"
           fi
-          offen="$(gh api "repos/$repo/pulls?state=open&per_page=100" --paginate --jq '.[].head.ref')"
+          offen="$(gh api "repos/$repo/pulls?state=open&per_page=100" --paginate --jq '.[] | .head.ref, .base.ref')"
+          grenze="$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)"
+          stand="$(gh api "repos/$repo/contents/.github/blueprint/VERSION" -H "Accept: application/vnd.github.raw" 2>/dev/null || true)"
+          stand="$(awk 'NR == 1 { print $1 }' <<< "$stand")"
+          # «~» sortiert vor dem Ende: 1.2.0-beta.1 gilt als älter als 1.2.0
+          neuer_als_stand() { [ "$1" != "$stand" ] && [ "$(printf '%s\n' "${1/-/\~}" "${stand/-/\~}" | sort -V | tail -n 1)" = "${1/-/\~}" ]; }
           geloescht=0
           for b in $branches; do
             case "$b" in
@@ -67,18 +92,31 @@ jobs:
             read -r sha geschuetzt <<< "$info"
             if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then echo "· $b: nicht mehr vorhanden"; continue; fi
             if [ "$geschuetzt" = "true" ]; then echo "· $b: geschützt – bleibt"; continue; fi
-            # gemergter Pull Request mit genau diesem Stand?
-            pr="$(gh api "repos/$repo/pulls?state=closed&head=${GITHUB_REPOSITORY_OWNER}%3A$b&per_page=100" \
+            # gemergter Pull Request mit genau diesem Stand, egal unter welchem Branch-Namen?
+            pr="$(gh api "repos/$repo/commits/$sha/pulls?per_page=100" \
               --jq "[.[] | select(.merged_at != null and .head.sha == \"$sha\") | .number][0] // empty")"
+            grund="gemergt"
+            if [ -z "$pr" ] && [ "$EVENT" != "pull_request" ]; then
+              # ohne Merge geschlossen, seit mindestens 7 Tagen
+              zu="$(gh api "repos/$repo/pulls?state=closed&head=${GITHUB_REPOSITORY_OWNER}%3A$b&per_page=100" \
+                --jq "[.[] | select(.merged_at == null and .head.sha == \"$sha\")] | max_by(.closed_at) // empty | \"\(.number) \(.closed_at)\"")"
+              if [ -n "$zu" ]; then
+                if [[ "${zu#* }" > "$grenze" ]]; then echo "· $b: PR #${zu%% *} erst kürzlich geschlossen – bleibt"; continue; fi
+                if [[ "$b" == blueprint/* ]] && neuer_als_stand "${b#blueprint/}"; then
+                  echo "· $b: abgelehnter Blueprint-Stand – bleibt"; continue
+                fi
+                pr="${zu%% *}"; grund="ohne Merge geschlossen"
+              fi
+            fi
             if [ -z "$pr" ]; then
-              echo "· $b: kein gemergter Pull Request mit diesem Stand – bleibt"
+              echo "· $b: kein erledigter Pull Request mit diesem Stand – bleibt"
               continue
             fi
             if [ "$PROBELAUF" = "true" ]; then
-              echo "○ $b: würde gelöscht (PR #$pr gemergt)"
+              echo "○ $b: würde gelöscht (PR #$pr $grund)"
             else
               if gh api -X DELETE "repos/$repo/git/refs/heads/$b" --silent 2>/dev/null; then
-                echo "✓ $b: gelöscht (PR #$pr gemergt)"
+                echo "✓ $b: gelöscht (PR #$pr $grund)"
                 geloescht=$((geloescht + 1))
               elif ! gh api "repos/$repo/branches/$b" --silent 2>/dev/null; then
                 echo "· $b: inzwischen schon gelöscht"

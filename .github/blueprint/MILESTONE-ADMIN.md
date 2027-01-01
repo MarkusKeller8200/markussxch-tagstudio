@@ -15,7 +15,14 @@ Je Kommentar **genau eine** Zeile:
 /milestone create 0.33.0 – Nächster Entwicklungsschritt
 /milestone close 4
 /milestone reopen 4
+/milestone move 4
+/milestone move 4 5
 ```
+
+`move` verschiebt die offenen Issues des Meilensteins 4 in den Meilenstein 5 bzw. – ohne Ziel – in den nächsten offenen
+Meilenstein mit höherer Version im Titel (z. B. von «0.23.0 – …» nach «0.24.0 – …»). Pull Requests und Issues mit
+`_3 Beta-Test` bleiben: Sie gehören zur Version und werden getestet und geschlossen. Praktisch vor einem Release,
+damit `release.yml` den Meilenstein schliessen kann.
 
 Die Antwort erscheint als Kommentar im Steuerungs-Issue. Doppelte Titel werden nicht erneut angelegt, bereits
 geschlossene Meilensteine nicht nochmals geändert. Der Workflow verwendet nur `secrets.GITHUB_TOKEN` mit

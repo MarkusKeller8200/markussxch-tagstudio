@@ -15,6 +15,17 @@ on:
       - "docs/third-party.json"
       - ".github/blueprint/third_party.py"
       - ".github/workflows/fremdkomponenten.yml"
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
 
 permissions:
   contents: read
@@ -28,6 +39,21 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Blueprint-Skripte aus der Referenz (#165)
+        if: ${{ inputs.blueprint_ref }}
+        env:
+          REF: ${{ inputs.blueprint_ref }}
+          QUELLE: ${{ inputs.blueprint_repo }}
+        run: |
+          set -eu
+          # nur ein voller Commit des Blueprints (vom Aufruf im Standard-Branch gepinnt), nie ein Branch
+          echo "$REF" | grep -Eqx '[0-9a-f]{40}' || { echo "::error::blueprint_ref ist kein Commit"; exit 1; }
+          echo "$QUELLE" | grep -Eqx '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || { echo "::error::blueprint_repo ungültig"; exit 1; }
+          git init -q "$RUNNER_TEMP/blueprint-referenz"
+          git -C "$RUNNER_TEMP/blueprint-referenz" fetch -q --depth 1 "https://github.com/$QUELLE.git" "$REF"
+          git -C "$RUNNER_TEMP/blueprint-referenz" checkout -q FETCH_HEAD -- .github/blueprint
+          mkdir -p .github/blueprint
+          cp "$RUNNER_TEMP"/blueprint-referenz/.github/blueprint/*.py .github/blueprint/
       - name: Fremdkomponenten prüfen
         env:
           GH_TOKEN: ${{ github.token }}

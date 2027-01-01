@@ -6,6 +6,9 @@ name: Einstellungen anwenden
 # Verwendet apply.py --nur-github aus dem Blueprint-Stand in .github/blueprint/VERSION.
 # Braucht das Secret BLUEPRINT_ADMIN_TOKEN (Fine-grained PAT, nur dieses Repository, «Administration: Read and write»,
 # «Issues: Read and write»); der GITHUB_TOKEN darf keine Einstellungen ändern. Ohne Secret: nur ein Hinweis.
+# API-Limit (#237): Es gilt für das Konto des Tokens. Ist es erreicht, wartet der Lauf bis zu 5 Minuten, sonst endet er
+# rot mit Grund und Zeitpunkt der Freigabe. Hat sich nach einem Push keine Einstellung geändert, fragt er nichts ab;
+# den Stand des letzten Laufs bewahrt der Actions-Cache auf (nur eine Prüfsumme). Von Hand gestartet, läuft er ganz.
 # Ausschalten: [einstellungen] workflow = false in .github/blueprint.toml.
 on:
   workflow_dispatch:
@@ -17,6 +20,25 @@ on:
   push:
     branches: [main]
     paths: [".github/blueprint.toml"]
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
+      probelauf:
+        description: "Nur anzeigen, was geändert würde"
+        type: boolean
+        required: false
+        default: false
+    secrets:
+      BLUEPRINT_ADMIN_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -34,8 +56,40 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Einstellungen anwenden
+      - name: Blueprint-Skripte aus der Referenz (#165)
+        if: ${{ inputs.blueprint_ref }}
         env:
+          REF: ${{ inputs.blueprint_ref }}
+          QUELLE: ${{ inputs.blueprint_repo }}
+        run: |
+          set -eu
+          # nur ein voller Commit des Blueprints (vom Aufruf im Standard-Branch gepinnt), nie ein Branch
+          echo "$REF" | grep -Eqx '[0-9a-f]{40}' || { echo "::error::blueprint_ref ist kein Commit"; exit 1; }
+          echo "$QUELLE" | grep -Eqx '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || { echo "::error::blueprint_repo ungültig"; exit 1; }
+          git init -q "$RUNNER_TEMP/blueprint-referenz"
+          git -C "$RUNNER_TEMP/blueprint-referenz" fetch -q --depth 1 "https://github.com/$QUELLE.git" "$REF"
+          git -C "$RUNNER_TEMP/blueprint-referenz" checkout -q FETCH_HEAD -- .github/blueprint
+          mkdir -p .github/blueprint
+          cp "$RUNNER_TEMP"/blueprint-referenz/.github/blueprint/*.py .github/blueprint/
+      - name: Stand des letzten Laufs holen (#237)
+        if: ${{ github.event_name == 'push' }}
+        continue-on-error: true
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .einstellungen-stand
+          key: einstellungen-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: einstellungen-
+      - name: Einstellungen anwenden
+        id: anwenden
+        env:
+          STAND_DATEI: .einstellungen-stand
           GH_TOKEN: ${{ secrets.BLUEPRINT_ADMIN_TOKEN }}
           PROBELAUF: ${{ inputs.probelauf && '1' || '' }}
         run: python3 .github/blueprint/einstellungen.py
+      - name: Stand für den nächsten Lauf merken (#237)
+        if: ${{ always() && steps.anwenden.outputs.merken == '1' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .einstellungen-stand
+          key: einstellungen-${{ github.run_id }}-${{ github.run_attempt }}

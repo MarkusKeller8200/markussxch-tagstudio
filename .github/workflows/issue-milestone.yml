@@ -5,6 +5,17 @@ name: issue-milestone
 on:
   issues:
     types: [opened]
+  workflow_call: # Referenz statt Kopie (#165): Projekte rufen diesen Workflow mit der Blueprint-Version auf
+    inputs:
+      blueprint_ref:
+        description: "Commit des Blueprints, aus dem die Skripte stammen"
+        type: string
+        required: false
+        default: ""
+      blueprint_repo:
+        type: string
+        required: false
+        default: "MarkusKeller8200/my-github-blueprint"
 
 permissions:
   contents: read
@@ -20,6 +31,21 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: .github
+      - name: Blueprint-Skripte aus der Referenz (#165)
+        if: ${{ inputs.blueprint_ref }}
+        env:
+          REF: ${{ inputs.blueprint_ref }}
+          QUELLE: ${{ inputs.blueprint_repo }}
+        run: |
+          set -eu
+          # nur ein voller Commit des Blueprints (vom Aufruf im Standard-Branch gepinnt), nie ein Branch
+          echo "$REF" | grep -Eqx '[0-9a-f]{40}' || { echo "::error::blueprint_ref ist kein Commit"; exit 1; }
+          echo "$QUELLE" | grep -Eqx '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+' || { echo "::error::blueprint_repo ungültig"; exit 1; }
+          git init -q "$RUNNER_TEMP/blueprint-referenz"
+          git -C "$RUNNER_TEMP/blueprint-referenz" fetch -q --depth 1 "https://github.com/$QUELLE.git" "$REF"
+          git -C "$RUNNER_TEMP/blueprint-referenz" checkout -q FETCH_HEAD -- .github/blueprint
+          mkdir -p .github/blueprint
+          cp "$RUNNER_TEMP"/blueprint-referenz/.github/blueprint/*.py .github/blueprint/
       - name: Meilenstein setzen
         env:
           GH_TOKEN: ${{ github.token }}

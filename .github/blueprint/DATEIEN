@@ -1,0 +1,35 @@
+# Blueprint-Dateien in diesem Projekt (apply.py, #139) – nicht von Hand ändern; eigene Anpassungen in
+# [aktualisieren] eigene_dateien eintragen. Je Zeile: SHA-256 des Blueprint-Stands, auf dem die Datei beruht
+# (Zeilenenden LF, Workflows ohne Action-Stände, «-» = unbekannt), Status, Pfad. ok = aktueller Stand · offen = neuer Stand nicht übernommen
+# (Konflikt, Workflow ohne Recht) · eigen = bewusst selbst gepflegt
+624dc939028937a07b33803518cb29e5eb75f00778fca704c5dc814b941e2bb4  ok  .claude/skills/github-ablauf/SKILL.md
+8286db9ef0d0806411719511ca3eef7852a9b2ae1eda1280066170f60c09ee2d  ok  .github/blueprint/.gitignore
+ec47b963fdcb1a018f3d174c2e468e559bc3396b9d3c6a7f5e56c9006087fbb2  ok  .github/blueprint/MILESTONE-ADMIN.md
+831ca36920b7adda1e88f90ac0a8b3e944386019952d6f5f7f96c71a34b6ce2d  ok  .github/blueprint/aktualisieren.py
+dda721410107ec0319227383c16d5a0b8c8b87ca78411a532b1200fe67c7be8a  ok  .github/blueprint/audit.py
+b1b49110a9f1d8d1d2dcc5feba35beb6c38a3c12e02117a813f40544bf2ecb63  ok  .github/blueprint/ci_plan.py
+f1477b72f3c89fc66974fa529b067eabd99064cbf8b9d7e017eaac5df0d282a0  ok  .github/blueprint/dependabot_mergen.py
+1d00243789d577ec0c69ba954512f9d8d6dbcbc48599019d76667a4fd21cd650  ok  .github/blueprint/einstellungen.py
+d2ae79a7178509f21979c08f2afa4850c87975e5d5a82d6b0cdefd7d93611c8f  ok  .github/blueprint/formatieren.py
+326be55e3f3216b80446d2259fbf62257d5a2c11424e086dacbc955824cf7cee  ok  .github/blueprint/issue_milestone.py
+e5b68cbcfc36b96fedfd47520a92818302da7ea3947ca28ed85ae78304c08eb0  ok  .github/blueprint/issue_status.py
+34b33e502764ea68f26ad9eb90281b2f2f8c7bb68dc14f5fecf96cdd27e1f705  ok  .github/blueprint/konformitaet.py
+7bbd5765dd722dd4a268a93a7307b843f10c29274e51a10eb15e9261a4af54e7  ok  .github/blueprint/milestone_admin.py
+88f80b5617c52ebaf253daadac8493ae4a2c444afae7fc1a36c82819a8ffe6d6  ok  .github/blueprint/release.py
+f865c11811626db28c642cbb7e873abbb21f862094f3a310f506a169bd89e501  ok  .github/blueprint/test_annotations.py
+4bb6ad0e3c56d2bd9f113a7233bd766e33da173c7486c7cc0bb4189a55be4a4f  ok  .github/blueprint/third_party.py
+78daaa5465b3e14ef142ecaaa220ed9e75829fcfe7ec4e1cb52042c8e6a01137  ok  .github/blueprint/update_mergen.py
+b9afd62c181bf00673ad69ee969da646269b058a306cd8dcde33df1c79f35451  ok  .github/blueprint/von_hand.py
+12f816c53cfe45beb424afef5254d3d0c32cc149704be79610582d2352ecfdbb  ok  .github/blueprint/werkzeuge.toml
+494bfa8070efb182a52602eec2b24a1f286a5ff26ddc77868b56b35b445a910a  ok  .github/workflows/blueprint-aktualisieren.yml
+e02f0d9d49ccbed759f79ca6ae94216b9119f0c8048cdfbc3edf7bd6e5a41d58  ok  .github/workflows/blueprint-mergen.yml
+b47c4e1d4fb0f48b2eec3b2a7cff1355f5e80c7d83e3f37c9f62bda25638d8c6  ok  .github/workflows/branch-aufraeumen.yml
+4f98eaca4de438da19699b5adbb9d43927d666436229d0b6e808157f9640c80c  ok  .github/workflows/einstellungen.yml
+cf0afc6e3f786663d37ceea1b3456eb0160691879744ce9908b608c5bebb5225  ok  .github/workflows/fremdkomponenten.yml
+4c1d04be2802d78e83a65b66f26473304c71cabb01473056407dd647475e4bce  ok  .github/workflows/issue-milestone.yml
+9ef3e9b1caad5a78760e377fc9f9dfff90227feb86c8d9e7799989310ffd2484  ok  .github/workflows/issue-status.yml
+39feab1839e25eb00436a337b5156bf8fe1b3f292e9118325af691f8fd65815f  ok  .github/workflows/konformitaet.yml
+36a59f309b1766fa79bbd72a59c3cf4a57716b6bd1989c390efdf0a9c3b33ef1  ok  .github/workflows/milestone-admin.yml
+1b03b3bd5dbbdb59b31d9d5e175d5c1f8a05c4b7edaa66aeb0f4b81987b3f288  ok  .github/workflows/pruefungen.yml
+5906f4190b1f0c0831a8a3cb3c7fbf0d6f7606728a6d973b81b502ce0478a1d7  ok  .github/workflows/release.yml
+3336656aa0e8d7224f6870ee8562557743cff043ba2db40e00aa02dfde47d029  ok  docs/GITHUB-ABLAUF.md
